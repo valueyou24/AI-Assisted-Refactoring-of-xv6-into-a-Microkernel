@@ -6,7 +6,7 @@ struct file {
   char readable;
   char writable;
   struct pipe *pipe; // FD_PIPE
-  struct inode *ip;  // FD_INODE and FD_DEVICE
+  uint token;        // opaque volume handle
   uint off;          // FD_INODE
   short major;       // FD_DEVICE
 };

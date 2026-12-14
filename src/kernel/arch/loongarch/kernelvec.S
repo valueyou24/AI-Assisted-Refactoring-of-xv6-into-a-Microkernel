@@ -1,4 +1,4 @@
-.section k_eentry
+.section k_eentry,"ax"
 .globl kerneltrap
 .globl kernelvec
 .align 4

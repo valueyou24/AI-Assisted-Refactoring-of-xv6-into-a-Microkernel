@@ -21,6 +21,7 @@
 #include "buf.h"
 #include "file.h"
 
+extern struct inode *volume_cwd;
 #define min(a, b) ((a) < (b) ? (a) : (b))
 // there should be one superblock per disk device, but we run with
 // only one device
@@ -740,7 +741,7 @@ namex(char *path, int nameiparent, char *name)
   if(*path == '/')
     ip = iget(ROOTDEV, ROOTINO);
   else
-    ip = idup(myproc()->cwd);
+    ip = idup(volume_cwd);
 
   while((path = skipelem(path, name)) != 0){
     ilock(ip);

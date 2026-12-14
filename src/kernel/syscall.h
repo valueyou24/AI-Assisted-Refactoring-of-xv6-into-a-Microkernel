@@ -22,3 +22,9 @@
 #define SYS_close  21
 #define SYS_mount  22
 #define SYS_umount 23
+#define SYS_serve 24
+#define SYS_fetchblock 25
+#define SYS_submit 26
+#define SYS_emit 27
+#define SYS_report 28
+#define SYS_inspect 29

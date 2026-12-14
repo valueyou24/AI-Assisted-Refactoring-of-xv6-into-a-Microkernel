@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "port.h"
 
 struct cpu cpus[NCPU];
 
@@ -35,7 +36,7 @@ void
 proc_mapstacks(pagetable_t kpgtbl)
 {
   struct proc *p;
-  
+
   for(p = proc; p < &proc[NPROC]; p++) {
     char *pa = kalloc();
     if(pa == 0)
@@ -50,7 +51,7 @@ void
 procinit(void)
 {
   struct proc *p;
-  
+
   initlock(&pid_lock, "nextpid");
   initlock(&wait_lock, "wait_lock");
   for(p = proc; p < &proc[NPROC]; p++) {
@@ -95,7 +96,7 @@ int
 allocpid()
 {
   int pid;
-  
+
   acquire(&pid_lock);
   pid = nextpid;
   nextpid = nextpid + 1;
@@ -236,12 +237,21 @@ userinit(void)
 
   p = allocproc();
   initproc = p;
-  
-  p->cwd = namei("/");
+
+  p->cwd = 0;
 
   p->state = RUNNABLE;
 
   release(&p->lock);
+  portinit();
+  for(int role=1; role<NPORT; role++){
+    struct proc *s=allocproc();
+    if(!s)
+      panic("service slot");
+    launch(s,role);
+    s->state=RUNNABLE;
+    release(&s->lock);
+  }
 }
 
 // Shrink user memory by n bytes.
@@ -296,7 +306,8 @@ kfork(void)
   for(i = 0; i < NOFILE; i++)
     if(p->ofile[i])
       np->ofile[i] = filedup(p->ofile[i]);
-  np->cwd = idup(p->cwd);
+  np->cwd = p->cwd;
+  cwdget(np->cwd);
 
   safestrcpy(np->name, p->name, sizeof(p->name));
 
@@ -350,9 +361,7 @@ kexit(int status)
     }
   }
 
-  begin_op();
-  iput(p->cwd);
-  end_op();
+  cwdput(p->cwd);
   p->cwd = 0;
 
   acquire(&wait_lock);
@@ -362,7 +371,7 @@ kexit(int status)
 
   // Parent might be sleeping in wait().
   wakeup(p->parent);
-  
+
   acquire(&p->lock);
 
   p->xstate = status;
@@ -418,7 +427,7 @@ kwait(uint64 addr)
       release(&wait_lock);
       return -1;
     }
-    
+
     // Wait for a child to exit.
     sleep(p, &wait_lock);  //DOC: wait-sleep
   }
@@ -526,11 +535,13 @@ forkret(void)
   // Still holding p->lock from scheduler.
   release(&p->lock);
 
-  if (first) {
+  if (!p->role && first) {
     // File system initialization must be run in the context of a
     // regular process (e.g., because it calls sleep), and thus cannot
     // be run from main().
-    fsinit(ROOTDEV);
+    struct request h={.op=BOOT};
+    if(rpc(VOLUME,&h,0,0,0,0)<0)
+      panic("volume boot");
 
     first = 0;
     // ensure other cores see first=0.
@@ -561,7 +572,7 @@ void
 sleep(void *chan, struct spinlock *lk)
 {
   struct proc *p = myproc();
-  
+
   // Must acquire p->lock in order to
   // change p->state and then call sched.
   // Once we hold p->lock, we can be
@@ -614,7 +625,7 @@ kkill(int pid)
 
   for(p = proc; p < &proc[NPROC]; p++){
     acquire(&p->lock);
-    if(p->pid == pid){
+    if(p->pid == pid && !p->role){
       p->killed = 1;
       if(p->state == SLEEPING){
         // Wake process from sleep().
@@ -640,7 +651,7 @@ int
 killed(struct proc *p)
 {
   int k;
-  
+
   acquire(&p->lock);
   k = p->killed;
   release(&p->lock);

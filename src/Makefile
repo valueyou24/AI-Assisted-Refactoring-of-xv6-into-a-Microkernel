@@ -12,13 +12,8 @@ COMMON_OBJS = \
   $K/main.o \
   $K/syscall.o \
   $K/sysproc.o \
-  $K/bio.o \
-  $K/block.o \
-  $K/fs.o \
-  $K/ext2.o \
-  $K/fat32.o \
-  $K/vfs.o \
-  $K/log.o \
+  $K/port.o \
+  $K/images.o \
   $K/sleeplock.o \
   $K/file.o \
   $K/pipe.o \
@@ -142,7 +137,7 @@ CFLAGS += -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin
 CFLAGS += -fno-builtin-free
 CFLAGS += -fno-builtin-memcpy -Wno-main
 CFLAGS += -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf
-CFLAGS += -I.
+CFLAGS += -I. -Ikernel $(EXTRA_CFLAGS)
 CFLAGS += $(shell $(CC) -fno-stack-protector -E -x c /dev/null >/dev/null 2>&1 && echo -fno-stack-protector)
 
 # Disable PIE when possible (for Ubuntu 16.10 toolchain)
@@ -200,6 +195,7 @@ mkfs/mkfat32: mkfs/mkfat32.c
 .PRECIOUS: %.o
 
 UPROGS=\
+	$U/_deepcheck\
 	$U/_cat\
 	$U/_echo\
 	$U/_forktest\
@@ -265,7 +261,24 @@ fs.img: mkfs/mkfs README hello.c tests/cmds.sh tests/hello.c tests/test1 tests/t
 
 -include kernel/*.d kernel/arch/loongarch/*.d user/*.d
 
-clean: 
+SERVERS = service/volume service/drive service/line
+SERVER_LIB = $U/usys.o $K/string.o
+VOLUME_OBJS = service/volume.o service/runtime.o service/fs.o service/bio.o service/block.o service/vfs.o service/log.o service/ext2.o service/fat32.o
+
+service/%.o: service/%.c $(ARCH_STAMP)
+	$(CC) $(CFLAGS) -DSERVICE -c -o $@ $<
+
+service/volume: $(VOLUME_OBJS) $(SERVER_LIB) service/service.ld
+	$(LD) $(LDFLAGS) -s -T service/service.ld -o $@ $(filter %.o,$^)
+
+service/drive service/line: service/%: service/%.o $(SERVER_LIB) service/service.ld
+	$(LD) $(LDFLAGS) -s -T service/service.ld -o $@ $(filter %.o,$^)
+
+kernel/images.o: $(SERVERS)
+-include service/*.d
+
+clean:
+	rm -f $(SERVERS)
 	rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
 	*/*.o */*/*.o */*/*/*.o */*.d */*/*.d */*/*/*.d \
 	*/*.asm */*/*.asm */*/*/*.asm */*.sym */*/*.sym */*/*/*.sym \

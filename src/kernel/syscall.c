@@ -6,6 +6,13 @@
 #include "proc.h"
 #include "syscall.h"
 #include "defs.h"
+#include "port.h"
+extern uint64 sys_serve(void);
+extern uint64 sys_fetchblock(void);
+extern uint64 sys_submit(void);
+extern uint64 sys_emit(void);
+extern uint64 sys_report(void);
+extern uint64 sys_inspect(void);
 
 // Fetch the uint64 at addr from the current process.
 int
@@ -107,6 +114,12 @@ extern uint64 sys_umount(void);
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
 static uint64 (*syscalls[])(void) = {
+[SYS_serve] sys_serve,
+[SYS_fetchblock] sys_fetchblock,
+[SYS_submit] sys_submit,
+[SYS_emit] sys_emit,
+[SYS_report] sys_report,
+[SYS_inspect] sys_inspect,
 [SYS_fork]    sys_fork,
 [SYS_exit]    sys_exit,
 [SYS_wait]    sys_wait,
@@ -139,6 +152,10 @@ syscall(void)
   struct proc *p = myproc();
 
   num = p->trapframe->a7;
+  if(!allowed(p->role,num)){
+    p->trapframe->a0=-1;
+    return;
+  }
   if(num > 0 && num < NELEM(syscalls) && syscalls[num]) {
     // Use num to lookup the system call function for num, call it,
     // and store its return value in p->trapframe->a0

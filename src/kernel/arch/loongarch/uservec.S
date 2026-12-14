@@ -1,6 +1,6 @@
 #include "asm.h"
 
-.section u_eentry
+.section u_eentry,"ax"
 .globl uservec
 .align 4
 

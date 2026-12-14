@@ -13,7 +13,8 @@
 #include "spinlock.h"
 #include "sleeplock.h"
 #include "fs.h"
-#include "buf.h"
+#include "proc.h"
+#include "port.h"
 #include "virtio.h"
 
 #ifdef ARCH_LOONGARCH
@@ -187,24 +188,12 @@ static struct disk {
   // there are NUM used ring entries.
   struct virtq_used *used;
 
-  // our own book-keeping.
-  char free[NUM];  // is a descriptor free?
-  uint16 used_idx; // we've looked this far in used[2..NUM].
-
-  // track info about in-flight operations,
-  // for use when completion interrupt arrives.
-  // indexed by first descriptor index of chain.
-  struct {
-    struct buf *b;
-    char status;
-  } info[NUM];
-
-  // disk command headers.
-  // one-for-one with descriptors, for convenience.
-  struct virtio_blk_req ops[NUM];
-  
+  // Exactly one request is in flight. User mode never sees these addresses.
+  struct virtio_blk_req req;
+  uchar payload[BSIZE];
+  volatile uchar status;
+  uint16 used_idx;
   struct spinlock vdisk_lock;
-  
 } disk;
 
 void
@@ -224,7 +213,7 @@ virtio_disk_init(void)
     panic("could not find virtio disk");
   }
 #endif
-  
+
   // reset device
   virtio_set_status(status);
 #ifdef ARCH_LOONGARCH
@@ -298,10 +287,6 @@ virtio_disk_init(void)
   // queue is ready.
   virtio_set_queue_ready(0x1);
 
-  // all NUM descriptors start out unused.
-  for(int i = 0; i < NUM; i++)
-    disk.free[i] = 1;
-
   // tell device we're completely ready.
   status |= VIRTIO_CONFIG_S_DRIVER_OK;
   virtio_set_status(status);
@@ -309,184 +294,69 @@ virtio_disk_init(void)
   // plic.c and trap.c arrange for interrupts from VIRTIO0_IRQ.
 }
 
-// find a free descriptor, mark it non-free, return its index.
-static int
-alloc_desc()
+// Validate the service-built chain against the only permitted DMA windows.
+// The device can write the bounce buffer and one status byte, never an
+// address selected by a service. Queue ownership stays with the transport.
+int
+transfer(uint64 header,uint64 chain,uint64 payload,const struct request *h)
 {
-  for(int i = 0; i < NUM; i++){
-    if(disk.free[i]){
-      disk.free[i] = 0;
-      return i;
-    }
-  }
-  return -1;
-}
-
-// mark a descriptor as free.
-static void
-free_desc(int i)
-{
-  if(i >= NUM)
-    panic("free_desc 1");
-  if(disk.free[i])
-    panic("free_desc 2");
-  disk.desc[i].addr = 0;
-  disk.desc[i].len = 0;
-  disk.desc[i].flags = 0;
-  disk.desc[i].next = 0;
-  disk.free[i] = 1;
-  wakeup(&disk.free[0]);
-}
-
-// free a chain of descriptors.
-static void
-free_chain(int i)
-{
-  while(1){
-    int flag = disk.desc[i].flags;
-    int nxt = disk.desc[i].next;
-    free_desc(i);
-    if(flag & VRING_DESC_F_NEXT)
-      i = nxt;
-    else
-      break;
-  }
-}
-
-// allocate three descriptors (they need not be contiguous).
-// disk transfers always use three descriptors.
-static int
-alloc3_desc(int *idx)
-{
-  for(int i = 0; i < 3; i++){
-    idx[i] = alloc_desc();
-    if(idx[i] < 0){
-      for(int j = 0; j < i; j++)
-        free_desc(idx[j]);
+  struct virtq_desc d[3];
+  pagetable_t pt=myproc()->pagetable;
+  if(copyin(pt,(void *)&disk.req,header,sizeof(disk.req))<0 ||
+     copyin(pt,(void *)d,chain,sizeof(d))<0)
+    return -1;
+  int out=disk.req.type==VIRTIO_BLK_T_OUT;
+  if(disk.req.type>1 || disk.req.reserved || (disk.req.sector&1) ||
+     disk.req.sector>=(FAT32START+FAT_BLOCKS)*2UL)
+    return -1;
+  // Bind DMA to the single grant represented by this in-flight RPC.
+  // A service cannot upgrade a fetch to a write or change its destination.
+  static const uint start[]={0,0,FSSIZE,FAT32START};
+  static const uint blocks[]={0,FSSIZE,EXT2SIZE,FAT_BLOCKS};
+  if(h->op!=(out ? SECTOR_OUT : SECTOR_IN) || h->arg>=NELEM(start) ||
+     h->off>=blocks[h->arg] || disk.req.sector/2!=start[h->arg]+h->off)
+    return -1;
+  uint len[]={sizeof(disk.req),BSIZE,1};
+  uint flags[]={VRING_DESC_F_NEXT,VRING_DESC_F_NEXT|(out ? 0 : VRING_DESC_F_WRITE),
+                VRING_DESC_F_WRITE};
+  void *windows[]={&disk.req,disk.payload,(void *)&disk.status};
+  for(int i=0;i<3;i++){
+    if(d[i].addr!=i || d[i].len!=len[i] || d[i].flags!=flags[i] ||
+       d[i].next!=(i+1)%3)
       return -1;
-    }
+    d[i].addr=virtio_dma_addr(windows[i]);
   }
-  return 0;
-}
-
-void
-virtio_disk_rw(struct buf *b, int write)
-{
-  uint64 blockno = b->blockno;
-
-  if(b->dev == EXT2DEV)
-    blockno += FSSIZE;
-  else if(b->dev == FAT32DEV)
-    blockno += FAT32START;
-
-  uint64 sector = blockno * (BSIZE / 512);
-
+  if(out && copyin(pt,(char *)disk.payload,payload,BSIZE)<0)
+    return -1;
   acquire(&disk.vdisk_lock);
-
-  // the spec's Section 5.2 says that legacy block operations use
-  // three descriptors: one for type/reserved/sector, one for the
-  // data, one for a 1-byte status result.
-
-  // allocate the three descriptors.
-  int idx[3];
-  while(1){
-    if(alloc3_desc(idx) == 0) {
-      break;
-    }
-    sleep(&disk.free[0], &disk.vdisk_lock);
-  }
-
-  // format the three descriptors.
-  // qemu's virtio-blk.c reads them.
-
-  struct virtio_blk_req *buf0 = &disk.ops[idx[0]];
-
-  if(write)
-    buf0->type = VIRTIO_BLK_T_OUT; // write the disk
-  else
-    buf0->type = VIRTIO_BLK_T_IN; // read the disk
-  buf0->reserved = 0;
-  buf0->sector = sector;
-
-  disk.desc[idx[0]].addr = virtio_dma_addr(buf0);
-  disk.desc[idx[0]].len = sizeof(struct virtio_blk_req);
-  disk.desc[idx[0]].flags = VRING_DESC_F_NEXT;
-  disk.desc[idx[0]].next = idx[1];
-
-  disk.desc[idx[1]].addr = virtio_dma_addr(b->data);
-  disk.desc[idx[1]].len = BSIZE;
-  if(write)
-    disk.desc[idx[1]].flags = 0; // device reads b->data
-  else
-    disk.desc[idx[1]].flags = VRING_DESC_F_WRITE; // device writes b->data
-  disk.desc[idx[1]].flags |= VRING_DESC_F_NEXT;
-  disk.desc[idx[1]].next = idx[2];
-
-  disk.info[idx[0]].status = 0xff; // device writes 0 on success
-  disk.desc[idx[2]].addr = virtio_dma_addr(&disk.info[idx[0]].status);
-  disk.desc[idx[2]].len = 1;
-  disk.desc[idx[2]].flags = VRING_DESC_F_WRITE; // device writes the status
-  disk.desc[idx[2]].next = 0;
-
-  // record struct buf for virtio_disk_intr().
-  b->disk = 1;
-  disk.info[idx[0]].b = b;
-
-  // tell the device the first index in our chain of descriptors.
-  disk.avail->ring[disk.avail->idx % NUM] = idx[0];
-
+  memmove(disk.desc,d,sizeof(d));
+  disk.status=0xff;
+  disk.avail->ring[disk.avail->idx%NUM]=0;
   __sync_synchronize();
-
-  // tell the device another avail ring entry is available.
-  disk.avail->idx += 1; // not % NUM ...
-
+  disk.avail->idx++;
   __sync_synchronize();
-
-  virtio_notify(0); // value is queue number
-
-  // Wait for virtio_disk_intr() to say request has finished.
-  while(b->disk == 1) {
-    sleep(b, &disk.vdisk_lock);
-  }
-
-  disk.info[idx[0]].b = 0;
-  free_chain(idx[0]);
-
+  virtio_notify(0);
+  while(disk.used_idx!=disk.avail->idx)
+    sleep(&disk,&disk.vdisk_lock);
   release(&disk.vdisk_lock);
+  if(!out && !disk.status && copyout(pt,payload,(char *)disk.payload,BSIZE)<0)
+    return -1;
+  return disk.status;
 }
 
 void
-virtio_disk_intr()
+virtio_disk_intr(void)
 {
   acquire(&disk.vdisk_lock);
-
-  // the device won't raise another interrupt until we tell it
-  // we've seen this interrupt, which the following line does.
-  // this may race with the device writing new entries to
-  // the "used" ring, in which case we may process the new
-  // completion entries in this interrupt, and have nothing to do
-  // in the next interrupt, which is harmless.
   virtio_intr_ack();
-
   __sync_synchronize();
-
-  // the device increments disk.used->idx when it
-  // adds an entry to the used ring.
-
-  while(disk.used_idx != disk.used->idx){
+  if(disk.used && disk.used_idx!=disk.used->idx){
     __sync_synchronize();
-    int id = disk.used->ring[disk.used_idx % NUM].id;
-
-    if(disk.info[id].status != 0)
-      panic("virtio_disk_intr status");
-
-    struct buf *b = disk.info[id].b;
-    b->disk = 0;   // disk is done with buf
-    wakeup(b);
-
-    disk.used_idx += 1;
+    if(disk.used->ring[disk.used_idx%NUM].id!=0)
+      disk.status=1;
+    disk.used_idx++;
+    wakeup(&disk);
   }
-
   release(&disk.vdisk_lock);
 }
 
@@ -499,7 +369,7 @@ int
 virtio_disk_pending(void)
 {
   __sync_synchronize();
-  return disk.used_idx != disk.used->idx;
+  return disk.used && disk.used_idx != disk.used->idx;
 }
 
 // Backstop for lost completion interrupts (observed with LoongArch

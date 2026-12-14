@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "port.h"
 
 struct spinlock tickslock;
 uint ticks;
@@ -101,6 +102,12 @@ usertrap(void)
     p->killed = 1;
   }
 
+  if(p->role){
+    if(p->killed)
+      restart(p);
+    else if(which_dev==2)
+      watch(p);
+  }
   if(p->killed)
     kexit(-1);
 

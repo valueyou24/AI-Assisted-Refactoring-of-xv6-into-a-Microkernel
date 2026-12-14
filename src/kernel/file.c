@@ -12,8 +12,11 @@
 #include "file.h"
 #include "stat.h"
 #include "proc.h"
+#include "port.h"
 
 struct devsw devsw[NDEV];
+static struct sleeplock offsets[NFILE];
+static int dirs[NFILE+2*NPROC+2];
 struct {
   struct spinlock lock;
   struct file file[NFILE];
@@ -22,6 +25,7 @@ struct {
 void
 fileinit(void)
 {
+  for(int i=0;i<NFILE;i++) initsleeplock(&offsets[i],"offset");
   initlock(&ftable.lock, "ftable");
 }
 
@@ -35,6 +39,7 @@ filealloc(void)
   for(f = ftable.file; f < ftable.file + NFILE; f++){
     if(f->ref == 0){
       f->ref = 1;
+      f->type = FD_NONE;
       release(&ftable.lock);
       return f;
     }
@@ -76,105 +81,80 @@ fileclose(struct file *f)
   if(ff.type == FD_PIPE){
     pipeclose(ff.pipe, ff.writable);
   } else if(ff.type == FD_INODE || ff.type == FD_DEVICE){
-    begin_op();
-    iput(ff.ip);
-    end_op();
+    vdrop(ff.token);
   }
 }
 
-// Get metadata about file f.
-// addr is a user virtual address, pointing to a struct stat.
 int
-filestat(struct file *f, uint64 addr)
+vopen(char *path,int mode,int *device)
 {
-  struct proc *p = myproc();
-  struct stat st;
-  
-  if(f->type == FD_INODE || f->type == FD_DEVICE){
-    ilock(f->ip);
-    vfs_stati(f->ip, &st);
-    iunlock(f->ip);
-    if(copyout(p->pagetable, addr, (char *)&st, sizeof(st)) < 0)
-      return -1;
-    return 0;
-  }
-  return -1;
+  struct request h={.op=OPEN,.arg=mode,.cwd=myproc()->cwd};
+  safestrcpy(h.path,path,sizeof(h.path));
+  int t=rpc(VOLUME,&h,0,0,0,0);
+  if(device) *device=(int)h.aux-1;
+  return t;
 }
 
-// Read from file f.
-// addr is a user virtual address.
-int
-fileread(struct file *f, uint64 addr, int n)
+void
+vdrop(uint t)
 {
-  int r = 0;
+  struct request h={.op=DROP,.token=t};
+  rpc(VOLUME,&h,0,0,0,0);
+}
 
-  if(f->readable == 0)
+// A fork only increments the local directory pin, without sleeping while
+// allocproc still owns the child lock. Token zero denotes the permanent root.
+void cwdget(uint t)
+{
+  if(t && t<NELEM(dirs))
+    __sync_fetch_and_add(&dirs[t],1);
+}
+
+void cwdput(uint t)
+{
+  if(t && t<NELEM(dirs) && __sync_sub_and_fetch(&dirs[t],1)==0)
+    vdrop(t);
+}
+
+int
+filestat(struct file *f,uint64 addr)
+{
+  if(f->type!=FD_INODE && f->type!=FD_DEVICE)
     return -1;
-
-  if(f->type == FD_PIPE){
-    r = piperead(f->pipe, addr, n);
-  } else if(f->type == FD_DEVICE){
-    if(f->major < 0 || f->major >= NDEV || !devsw[f->major].read)
-      return -1;
-    r = devsw[f->major].read(1, addr, n);
-  } else if(f->type == FD_INODE){
-    ilock(f->ip);
-    if((r = vfs_readi(f->ip, 1, addr, f->off, n)) > 0)
-      f->off += r;
-    iunlock(f->ip);
-  } else {
-    panic("fileread");
-  }
-
-  return r;
+  struct request h={.op=STAT,.token=f->token};
+  return rpc(VOLUME,&h,addr,0,sizeof(struct stat),1)==sizeof(struct stat) ? 0 : -1;
 }
 
-// Write to file f.
-// addr is a user virtual address.
-int
-filewrite(struct file *f, uint64 addr, int n)
+static int
+stream(struct file *f,uint64 addr,int n,int wr)
 {
-  int r, ret = 0;
-
-  if(f->writable == 0)
+  if(n<0 || (wr ? !f->writable : !f->readable))
     return -1;
-
-  if(f->type == FD_PIPE){
-    ret = pipewrite(f->pipe, addr, n);
-  } else if(f->type == FD_DEVICE){
-    if(f->major < 0 || f->major >= NDEV || !devsw[f->major].write)
+  if(f->type==FD_PIPE)
+    return wr ? pipewrite(f->pipe,addr,n) : piperead(f->pipe,addr,n);
+  if(f->type==FD_DEVICE){
+    if(f->major!=CONSOLE)
       return -1;
-    ret = devsw[f->major].write(1, addr, n);
-  } else if(f->type == FD_INODE){
-    // write a few blocks at a time to avoid exceeding
-    // the maximum log transaction size, including
-    // i-node, indirect block, allocation blocks,
-    // and 2 blocks of slop for non-aligned writes.
-    int max = ((MAXOPBLOCKS-1-1-2) / 2) * BSIZE;
-    int i = 0;
-    while(i < n){
-      int n1 = n - i;
-      if(n1 > max)
-        n1 = max;
-
-      begin_op();
-      ilock(f->ip);
-      if ((r = vfs_writei(f->ip, 1, addr + i, f->off, n1)) > 0)
-        f->off += r;
-      iunlock(f->ip);
-      end_op();
-
-      if(r != n1){
-        // error from writei
-        break;
-      }
-      i += r;
-    }
-    ret = (i == n ? n : -1);
-  } else {
-    panic("filewrite");
+    return wr ? devsw[CONSOLE].write(1,addr,n) : devsw[CONSOLE].read(1,addr,n);
   }
-
-  return ret;
+  int limit=wr ? ((MAXOPBLOCKS-4)/2)*BSIZE : BURST;
+  struct sleeplock *l=&offsets[f-ftable.file];
+  int done=0;
+  while(done<n){
+    int m=n-done;
+    if(m>limit) m=limit;
+    acquiresleep(l);
+    struct request h={.op=wr ? WRITE : READ,.token=f->token,.off=f->off,.n=m};
+    int r=rpc(VOLUME,&h,addr+done,wr ? m : 0,wr ? 0 : m,1);
+    if(r>0 && r<=m) f->off+=r;
+    releasesleep(l);
+    if(r<0 || r>m || (wr && r!=m))
+      return -1;
+    done+=r;
+    if(r<m)
+      break;
+  }
+  return done;
 }
-
+int fileread(struct file *f,uint64 addr,int n) { return stream(f,addr,n,0); }
+int filewrite(struct file *f,uint64 addr,int n) { return stream(f,addr,n,1); }

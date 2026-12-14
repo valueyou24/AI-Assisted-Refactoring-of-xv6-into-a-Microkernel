@@ -724,14 +724,19 @@ fat32_lfn_feed(struct fat32_lfn *st, struct fat32_dirent *de)
   ushort w;
 
   seq = de->name[0] & 0x3F;
+  // VFAT allows up to 255 UTF-16 units in 13-unit fragments.
+  if(seq < 1 || seq > 20){
+    fat32_lfn_reset(st);
+    return;
+  }
   if(de->name[0] & 0x40){
     // logically last fragment, stored first: starts a new chain
     st->expect = seq;
     st->ready = 0;
-    st->cksum = de->name[13];
+    st->cksum = ((const uchar *)de)[13];
     st->endpos = seq * 13;
     memset(st->name, 0, sizeof(st->name));
-  } else if(st->expect == 0 || seq != st->expect || de->name[13] != st->cksum){
+  } else if(st->expect == 0 || seq != st->expect || ((const uchar *)de)[13] != st->cksum){
     fat32_lfn_reset(st);        // out of order or checksum mismatch
     return;
   }

@@ -6,8 +6,16 @@
 #include "proc.h"
 #include "defs.h"
 #include "elf.h"
+#include "port.h"
 
-static int loadseg(pde_t *, uint64, struct inode *, uint, uint);
+static int
+image_read(uint t, uint64 addr, uint off, uint n)
+{
+  struct request h={.op=READ,.token=t,.off=off,.n=n};
+  return rpc(VOLUME,&h,addr,0,n,0);
+}
+
+static int loadseg(pde_t *, uint64, int, uint, uint);
 
 // map ELF permissions to PTE permission bits.
 int flags2perm(int flags)
@@ -30,16 +38,16 @@ kexec(char *path, char **argv)
   int i, off;
   uint64 argc, sz = 0, sp, ustack[MAXARG], stackbase;
   struct elfhdr elf;
-  struct inode *ip;
+  int ip;
   struct proghdr ph;
   pagetable_t pagetable = 0, oldpagetable;
   struct proc *p = myproc();
 
-  begin_op();
+
 
   // Open the executable file.
-  ip = namei(path);
-  if(ip == 0 && path[0] != '/'){
+  ip = vopen(path,0,0);
+  if(ip <= 0 && path[0] != '/'){
     // Bare command names (no '/') fall back to the root directory,
     // so programs installed in "/" work from any working directory.
     int i, slash;
@@ -52,17 +60,17 @@ kexec(char *path, char **argv)
     if(!slash && strlen(path) + 2 <= sizeof(rootpath)){
       rootpath[0] = '/';
       safestrcpy(rootpath + 1, path, sizeof(rootpath) - 1);
-      ip = namei(rootpath);
+      ip = vopen(rootpath,0,0);
     }
   }
-  if(ip == 0){
-    end_op();
+  if(ip <= 0){
+
     return -1;
   }
-  ilock(ip);
+
 
   // Read the ELF header.
-  if(vfs_readi(ip, 0, (uint64)&elf, 0, sizeof(elf)) != sizeof(elf))
+  if(image_read(ip, (uint64)&elf, 0, sizeof(elf)) != sizeof(elf))
     goto bad;
 
   // Is this really an ELF file?
@@ -74,7 +82,7 @@ kexec(char *path, char **argv)
 
   // Load program into memory.
   for(i=0, off=elf.phoff; i<elf.phnum; i++, off+=sizeof(ph)){
-    if(vfs_readi(ip, 0, (uint64)&ph, off, sizeof(ph)) != sizeof(ph))
+    if(image_read(ip, (uint64)&ph, off, sizeof(ph)) != sizeof(ph))
       goto bad;
     if(ph.type != ELF_PROG_LOAD)
       continue;
@@ -91,8 +99,8 @@ kexec(char *path, char **argv)
     if(loadseg(pagetable, ph.vaddr, ip, ph.off, ph.filesz) < 0)
       goto bad;
   }
-  iunlockput(ip);
-  end_op();
+  vdrop(ip);
+
   ip = 0;
 
   p = myproc();
@@ -143,7 +151,7 @@ kexec(char *path, char **argv)
     if(*s == '/')
       last = s+1;
   safestrcpy(p->name, last, sizeof(p->name));
-    
+
   // Commit to the user image.
   oldpagetable = p->pagetable;
   p->pagetable = pagetable;
@@ -162,8 +170,8 @@ kexec(char *path, char **argv)
   if(pagetable)
     proc_freepagetable(pagetable, sz);
   if(ip){
-    iunlockput(ip);
-    end_op();
+    vdrop(ip);
+
   }
   return -1;
 }
@@ -173,7 +181,7 @@ kexec(char *path, char **argv)
 // and the pages from va to va+sz must already be mapped.
 // Returns 0 on success, -1 on failure.
 static int
-loadseg(pagetable_t pagetable, uint64 va, struct inode *ip, uint offset, uint sz)
+loadseg(pagetable_t pagetable, uint64 va, int ip, uint offset, uint sz)
 {
   uint i, n;
   uint64 pa;
@@ -189,9 +197,9 @@ loadseg(pagetable_t pagetable, uint64 va, struct inode *ip, uint offset, uint sz
 #ifdef ARCH_LOONGARCH
     pa |= DMWIN_MASK;
 #endif
-    if(vfs_readi(ip, 0, (uint64)pa, offset+i, n) != n)
+    if(image_read(ip, (uint64)pa, offset+i, n) != n)
       return -1;
   }
-  
+
   return 0;
 }

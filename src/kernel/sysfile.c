@@ -16,28 +16,43 @@
 #include "file.h"
 #include "fcntl.h"
 
-uint64
-sys_mount(void)
+#include "port.h"
+static int
+pathop(uint op)
 {
-  char fstype[16], path[MAXPATH];
-  int dev;
-
-  if(argstr(0, fstype, sizeof(fstype)) < 0 ||
-     argstr(1, path, MAXPATH) < 0)
+  struct request h={.op=op,.cwd=myproc()->cwd};
+  if(argstr(0,h.path,op==MOUNT ? 16 : MAXPATH)<0)
     return -1;
-  argint(2, &dev);
-
-  return vfs_mount(fstype, path, dev);
+  if((op==LINK || op==MOUNT) && argstr(1,h.other,MAXPATH)<0)
+    return -1;
+  int a=0,b=0;
+  if(op==NODE)
+    argint(1,&a);
+  if(op==NODE || op==MOUNT)
+    argint(2,&b);
+  h.arg=a;
+  h.aux=b;
+  return rpc(VOLUME,&h,0,0,0,0);
 }
 
-uint64
-sys_umount(void)
-{
-  char path[MAXPATH];
+uint64 sys_mount(void) { return pathop(MOUNT); }
+uint64 sys_umount(void) { return pathop(UMOUNT); }
+uint64 sys_link(void) { return pathop(LINK); }
+uint64 sys_unlink(void) { return pathop(UNLINK); }
+uint64 sys_mkdir(void) { return pathop(MKDIR); }
+uint64 sys_mknod(void) { return pathop(NODE); }
 
-  if(argstr(0, path, MAXPATH) < 0)
+uint64
+sys_chdir(void)
+{
+  int t=pathop(CD);
+  if(t<=0)
     return -1;
-  return vfs_umount(path);
+  struct proc *p=myproc();
+  cwdget(t);
+  cwdput(p->cwd);
+  p->cwd=t;
+  return 0;
 }
 
 // Fetch the nth word-sized system call argument as a file descriptor
@@ -109,7 +124,7 @@ sys_write(void)
   struct file *f;
   int n;
   uint64 p;
-  
+
   argaddr(1, &p);
   argint(2, &n);
   if(argfd(0, 0, &f) < 0)
@@ -143,322 +158,35 @@ sys_fstat(void)
   return filestat(f, st);
 }
 
-// Create the path new as a link to the same inode as old.
-uint64
-sys_link(void)
-{
-  char name[DIRSIZ], new[MAXPATH], old[MAXPATH];
-  struct inode *dp, *ip;
-  int r;
-
-  if(argstr(0, old, MAXPATH) < 0 || argstr(1, new, MAXPATH) < 0)
-    return -1;
-
-  begin_op();
-  if((ip = namei(old)) == 0){
-    end_op();
-    return -1;
-  }
-
-  if((dp = nameiparent(new, name)) == 0){
-    iput(ip);
-    end_op();
-    return -1;
-  }
-  r = vfs_link(ip, dp, name);
-  iput(dp);
-  iput(ip);
-
-  end_op();
-  return r;
-}
-
-// Is the directory dp empty except for "." and ".." ?
-static int
-isdirempty(struct inode *dp)
-{
-  int off;
-  struct dirent de;
-
-  for(off=2*sizeof(de); off<dp->size; off+=sizeof(de)){
-    if(readi(dp, 0, (uint64)&de, off, sizeof(de)) != sizeof(de))
-      panic("isdirempty: readi");
-    if(de.inum != 0)
-      return 0;
-  }
-  return 1;
-}
-
-uint64
-sys_unlink(void)
-{
-  struct inode *ip, *dp;
-  struct dirent de;
-  char name[DIRSIZ], path[MAXPATH];
-  uint off;
-
-  if(argstr(0, path, MAXPATH) < 0)
-    return -1;
-
-  begin_op();
-  if((dp = nameiparent(path, name)) == 0){
-    end_op();
-    return -1;
-  }
-
-  ilock(dp);
-
-  // Cannot unlink "." or "..".
-  if(namecmp(name, ".") == 0 || namecmp(name, "..") == 0)
-    goto bad;
-
-  if(dp->fstype != FS_XV6){
-    if(vfs_unlink(dp, name) < 0)
-      goto bad;
-    iunlockput(dp);
-    end_op();
-    return 0;
-  }
-
-  if((ip = dirlookup(dp, name, &off)) == 0)
-    goto bad;
-  ilock(ip);
-
-  if(vfs_mountpoint(ip) != 0){
-    // Cannot unlink a directory that is used as a mount point.
-    iunlockput(ip);
-    goto bad;
-  }
-
-  if(ip->nlink < 1)
-    panic("unlink: nlink < 1");
-  if(ip->type == T_DIR && !isdirempty(ip)){
-    iunlockput(ip);
-    goto bad;
-  }
-
-  memset(&de, 0, sizeof(de));
-  if(writei(dp, 0, (uint64)&de, off, sizeof(de)) != sizeof(de))
-    panic("unlink: writei");
-  if(ip->type == T_DIR){
-    dp->nlink--;
-    iupdate(dp);
-  }
-  iunlockput(dp);
-
-  ip->nlink--;
-  iupdate(ip);
-  iunlockput(ip);
-
-  end_op();
-
-  return 0;
-
-bad:
-  iunlockput(dp);
-  end_op();
-  return -1;
-}
-
-static struct inode*
-create(char *path, short type, short major, short minor)
-{
-  struct inode *ip, *dp;
-  char name[DIRSIZ];
-
-  if((dp = nameiparent(path, name)) == 0)
-    return 0;
-
-  ilock(dp);
-
-  if((ip = vfs_lookup(dp, name)) != 0){
-    iunlockput(dp);
-    ilock(ip);
-    if(type == T_FILE && (ip->type == T_FILE || ip->type == T_DEVICE))
-      return ip;
-    iunlockput(ip);
-    return 0;
-  }
-
-  if(dp->fstype != FS_XV6){
-    ip = vfs_create(dp, name, type, major, minor);
-    iunlockput(dp);
-    if(ip)
-      ilock(ip);
-    return ip;
-  }
-
-  if((ip = ialloc(dp->dev, type)) == 0){
-    iunlockput(dp);
-    return 0;
-  }
-
-  ilock(ip);
-  ip->major = major;
-  ip->minor = minor;
-  ip->nlink = 1;
-  iupdate(ip);
-
-  if(type == T_DIR){  // Create . and .. entries.
-    // No ip->nlink++ for ".": avoid cyclic ref count.
-    if(dirlink(ip, ".", ip->inum) < 0 || dirlink(ip, "..", dp->inum) < 0)
-      goto fail;
-  }
-
-  if(dirlink(dp, name, ip->inum) < 0)
-    goto fail;
-
-  if(type == T_DIR){
-    // now that success is guaranteed:
-    dp->nlink++;  // for ".."
-    iupdate(dp);
-  }
-
-  iunlockput(dp);
-
-  return ip;
-
- fail:
-  // something went wrong. de-allocate ip.
-  ip->nlink = 0;
-  iupdate(ip);
-  iunlockput(ip);
-  iunlockput(dp);
-  return 0;
-}
-
 uint64
 sys_open(void)
 {
   char path[MAXPATH];
-  int fd, omode;
-  struct file *f;
-  struct inode *ip;
-  int n;
-
-  argint(1, &omode);
-  if((n = argstr(0, path, MAXPATH)) < 0)
+  int mode, device=-1;
+  argint(1,&mode);
+  if(argstr(0,path,sizeof(path))<0)
     return -1;
-
-  begin_op();
-
-  if(omode & O_CREATE){
-    ip = create(path, T_FILE, 0, 0);
-    if(ip == 0){
-      end_op();
-      return -1;
-    }
-  } else {
-    if((ip = namei(path)) == 0){
-      end_op();
-      return -1;
-    }
-    ilock(ip);
-    if(ip->type == T_DIR && omode != O_RDONLY){
-      iunlockput(ip);
-      end_op();
-      return -1;
-    }
-  }
-
-  if(ip->type == T_DEVICE && (ip->major < 0 || ip->major >= NDEV)){
-    iunlockput(ip);
-    end_op();
+  struct file *f=filealloc();
+  if(!f)
+    return -1;
+  int fd=fdalloc(f);
+  if(fd<0){
+    fileclose(f);
     return -1;
   }
-
-  if((f = filealloc()) == 0 || (fd = fdalloc(f)) < 0){
-    if(f)
-      fileclose(f);
-    iunlockput(ip);
-    end_op();
+  int t=vopen(path,mode,&device);
+  if(t<=0){
+    myproc()->ofile[fd]=0;
+    fileclose(f);
     return -1;
   }
-
-  if(ip->type == T_DEVICE){
-    f->type = FD_DEVICE;
-    f->major = ip->major;
-  } else {
-    f->type = FD_INODE;
-    f->off = 0;
-  }
-  f->ip = ip;
-  f->readable = !(omode & O_WRONLY);
-  f->writable = (omode & O_WRONLY) || (omode & O_RDWR);
-
-  if((omode & O_TRUNC) && ip->type == T_FILE){
-    vfs_itrunc(ip);
-  }
-
-  iunlock(ip);
-  end_op();
-
+  f->type=device<0 ? FD_INODE : FD_DEVICE;
+  f->major=device;
+  f->token=t;
+  f->off=0;
+  f->readable=!(mode & O_WRONLY);
+  f->writable=mode & (O_WRONLY|O_RDWR);
   return fd;
-}
-
-uint64
-sys_mkdir(void)
-{
-  char path[MAXPATH];
-  struct inode *ip;
-
-  begin_op();
-  if(argstr(0, path, MAXPATH) < 0){
-    end_op();
-    return -1;
-  }
-  if((ip = create(path, T_DIR, 0, 0)) == 0){
-    end_op();
-    return -1;
-  }
-  iunlockput(ip);
-  end_op();
-  return 0;
-}
-
-uint64
-sys_mknod(void)
-{
-  struct inode *ip;
-  char path[MAXPATH];
-  int major, minor;
-
-  begin_op();
-  argint(1, &major);
-  argint(2, &minor);
-  if((argstr(0, path, MAXPATH)) < 0 ||
-     (ip = create(path, T_DEVICE, major, minor)) == 0){
-    end_op();
-    return -1;
-  }
-  iunlockput(ip);
-  end_op();
-  return 0;
-}
-
-uint64
-sys_chdir(void)
-{
-  char path[MAXPATH];
-  struct inode *ip;
-  struct proc *p = myproc();
-  
-  begin_op();
-  if(argstr(0, path, MAXPATH) < 0 || (ip = namei(path)) == 0){
-    end_op();
-    return -1;
-  }
-  ilock(ip);
-  if(ip->type != T_DIR){
-    iunlockput(ip);
-    end_op();
-    return -1;
-  }
-  iunlock(ip);
-  iput(p->cwd);
-  end_op();
-  p->cwd = ip;
-  return 0;
 }
 
 uint64

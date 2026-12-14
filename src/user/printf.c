@@ -6,10 +6,24 @@
 
 static char digits[] = "0123456789ABCDEF";
 
+// One address space per application, no user threads. Batch each short
+// message to avoid interleaving terminal IPC at character granularity.
+static char pending[128];
+static int used;
+
+static void
+flush(int fd)
+{
+  if(used)
+    write(fd,pending,used);
+  used=0;
+}
+
 static void
 putc(int fd, char c)
 {
-  write(fd, &c, 1);
+  pending[used++]=c;
+  if(used==sizeof(pending)) flush(fd);
 }
 
 static void
@@ -111,6 +125,7 @@ vprintf(int fd, const char *fmt, va_list ap)
       state = 0;
     }
   }
+  flush(fd);
 }
 
 void

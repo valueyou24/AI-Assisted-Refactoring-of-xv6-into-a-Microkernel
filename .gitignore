@@ -42,3 +42,9 @@ plan/
 !tests/**/logs/README.md
 
 ppt_build
+/build/
+
+src/service/volume
+src/service/drive
+src/service/line
+src/.arch-*

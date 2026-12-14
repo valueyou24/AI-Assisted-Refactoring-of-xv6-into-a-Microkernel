@@ -4,6 +4,12 @@
 #include <string.h>
 #include <fcntl.h>
 #include <assert.h>
+#ifdef _WIN32
+#include <io.h>
+#define index strchr
+#define bzero(p,n) memset(p,0,n)
+#define bcopy(s,d,n) memmove(d,s,n)
+#endif
 
 #define stat xv6_stat  // avoid clash with host struct stat
 #include "kernel/types.h"
@@ -82,6 +88,9 @@ main(int argc, char *argv[])
   struct dinode din;
 
 
+#ifdef _WIN32
+  _set_fmode(_O_BINARY);
+#endif
   static_assert(sizeof(int) == 4, "Integers must be 4 bytes!");
 
   if(argc < 2){

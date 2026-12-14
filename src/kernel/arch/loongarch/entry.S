@@ -3,7 +3,8 @@
 .section .text
 .global _entry
 _entry:
-        la.global   $t0, 0f
+        la.local    $t0, 0f
+        lu52i.d     $t0, $t0, -1792  # DMW 0x900, avoid GOT before paging
         jirl        $zero, $t0, 0
 0:      li.d        $t0, 0x9000000000000011   # CA, PLV0, 0x9000 xxxx xxxx xxxx
         csrwr       $t0, LOONGARCH_CSR_DMWIN0

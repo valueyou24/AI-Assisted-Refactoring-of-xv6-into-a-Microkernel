@@ -1,4 +1,4 @@
-.section merrentry
+.section merrentry,"ax"
 .globl machine_trap
 .globl handle_merr
 .align 0x4

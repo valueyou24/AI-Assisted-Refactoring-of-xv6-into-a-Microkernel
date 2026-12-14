@@ -44,9 +44,3 @@ hal_disk_init(void)
 {
   virtio_disk_init();
 }
-
-void
-hal_disk_rw(struct buf *b, int write)
-{
-  virtio_disk_rw(b, write);
-}
