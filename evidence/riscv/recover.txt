@@ -1,0 +1,85 @@
+
+xv6 kernel is booting
+
+[port] volume pid=2 state=11128 bytes
+[port] drive pid=3 state=8 bytes
+[port] line pid=4 state=144 bytes
+hart 1 starting
+hart 2 starting
+init: starting sh
+$ mkdir /mnt
+$ mkdir /fat
+$ mount ext2 /mnt
+mount: ext2 on /mnt dev 2
+$ mount fat32 /fat
+mount: fat32 on /fat dev 3
+$ echo EXT2_LIVE > /mnt/test
+$ echo FAT_LIVE > /fat/test
+$ deepcheck run
+volume pid=2 calls=93 resets=0 cancelled=0 blocks=53
+drive pid=3 calls=135 resets=0 cancelled=0 blocks=0
+line pid=4 calls=256 resets=0 cancelled=0 blocks=0
+usertrap(): unexpected scause 0x2 pid=2
+            sepc=0x762a stval=0x0
+[port] restored volume pid=2
+role 1 recovered, same fd writable
+usertrap(): unexpected scause 0x2 pid=3
+            sepc=0x8c stval=0x0
+[port] restored drive pid=3
+role 2 recovered, same fd writable
+usertrap(): unexpected scause 0x2 pid=4
+            sepc=0x1ca stval=0x0
+[port] restored line pid=4
+role 3 recovered, same fd writable
+[port] restored drive pid=3
+volume pid=2 calls=109 resets=1 cancelled=1 blocks=97
+drive pid=3 calls=200 resets=2 cancelled=2 blocks=0
+line pid=4 calls=264 resets=1 cancelled=1 blocks=0
+DEEPCHECK PASS rollback + offset + 3 faults + timeout
+$ deepcheck run
+volume pid=2 calls=117 resets=1 cancelled=1 blocks=97
+drive pid=3 calls=207 resets=2 cancelled=2 blocks=0
+line pid=4 calls=297 resets=1 cancelled=1 blocks=0
+usertrap(): unexpected scause 0x2 pid=2
+            sepc=0x762a stval=0x0
+[port] restored volume pid=2
+role 1 recovered, same fd writable
+usertrap(): unexpected scause 0x2 pid=3
+            sepc=0x8c stval=0x0
+[port] restored drive pid=3
+role 2 recovered, same fd writable
+usertrap(): unexpected scause 0x2 pid=4
+            sepc=0x1ca stval=0x0
+[port] restored line pid=4
+role 3 recovered, same fd writable
+[port] restored drive pid=3
+volume pid=2 calls=133 resets=2 cancelled=2 blocks=141
+drive pid=3 calls=266 resets=4 cancelled=4 blocks=0
+line pid=4 calls=305 resets=2 cancelled=2 blocks=0
+DEEPCHECK PASS rollback + offset + 3 faults + timeout
+$ deepcheck run
+volume pid=2 calls=141 resets=2 cancelled=2 blocks=141
+drive pid=3 calls=273 resets=4 cancelled=4 blocks=0
+line pid=4 calls=338 resets=2 cancelled=2 blocks=0
+usertrap(): unexpected scause 0x2 pid=2
+            sepc=0x762a stval=0x0
+[port] restored volume pid=2
+role 1 recovered, same fd writable
+usertrap(): unexpected scause 0x2 pid=3
+            sepc=0x8c stval=0x0
+[port] restored drive pid=3
+role 2 recovered, same fd writable
+usertrap(): unexpected scause 0x2 pid=4
+            sepc=0x1ca stval=0x0
+[port] restored line pid=4
+role 3 recovered, same fd writable
+[port] restored drive pid=3
+volume pid=2 calls=157 resets=3 cancelled=3 blocks=185
+drive pid=3 calls=332 resets=6 cancelled=6 blocks=0
+line pid=4 calls=346 resets=3 cancelled=3 blocks=0
+DEEPCHECK PASS rollback + offset + 3 faults + timeout
+$ cat /mnt/test
+EXT2_LIVE
+$ cat /fat/test
+FAT_LIVE
+$ 

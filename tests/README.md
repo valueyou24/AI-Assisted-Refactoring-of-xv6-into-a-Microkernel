@@ -16,7 +16,6 @@ tests/
 |-- full_usertests.sh            完整 usertests（不带 -q）
 |-- runner/
 |   `-- run_qemu_case.py         QEMU 测试驱动
-|-- evidence/                    通过证据归档（README + 原始输出）
 |-- test_baseline/               官方测例 A：usertests（快速版/完整版）
 |-- public_vfs/                  官方测例 B：公开 VFS 流程复刻
 |-- ext2/                        ext2 功能面（含双间接大文件、长名）
@@ -34,8 +33,8 @@ tests/
 
 ## 测试点
 
-- `test_baseline`：官方自带测例（赛题任务 3），`usertests -q`；完整版由 `full_usertests.sh` 承担。
-- `public_vfs`：官方 VFS 评测流程逐字节复刻（赛题任务 4）。
+- `test_baseline`：官方自带测例（proj7 任务 2），`usertests -q`；完整版由 `full_usertests.sh` 承担。
+- `public_vfs`：官方 VFS 评测流程逐字节复刻（proj7 任务 2）。
 - `ext2`：挂载/读写/删除/嵌套目录/长名别名/1MiB 双间接大文件/外部大文件。
 - `fat32`：挂载/8.3 增删改/嵌套目录/LFN 长名三条访问路径。
 - `error`：非法挂载、跨盘硬链接、删除不存在文件等错误路径不 panic。
@@ -64,20 +63,14 @@ bash tests/full_usertests.sh loongarch
 make verify-all                # 环境检查 + 全部上述内容
 ```
 
-## 推送前门禁
+## Proj7-Deep 实测入口
 
-推送远端前必须全部通过：
-
-```sh
-bash tests/run_all.sh                      # 22/22 双架构
-bash tests/full_usertests.sh riscv         # 完整 usertests（无 -q）
-bash tests/full_usertests.sh loongarch
-```
+以上为上游 GNU 路线。当前作品使用 Python 驱动，见 [复测方法](../docs/RUN.md) 和 [原始运行记录](../evidence/README.md)。
 
 ## 规范约定
 
 1. 命令文件：单会话测试点用 `cmds.sh`；多会话用 `<阶段>.cmds.sh`（如 `write.cmds.sh`/`read.cmds.sh`）。
 2. 断言模式：`--expect` 只写“成功才出现的串”；`--expect-count` 验证次数和状态转换；`--reject` 只写“失败/异常串”；每个测试点必须含 `panic:`/`kerneltrap` 负断言。
 3. 使用 `--prompt-wait` 的用例会在首条和后续命令前等待 shell 提示符稳定，命令超时直接失败，避免串口丢字符被误判为内核缺陷。
-4. `logs/` 为本地运行产物，不入库；最终通过证据归 `evidence/`。
+4. `logs/` 为本地运行产物，不入库；最终通过证据归 `../evidence/`。
 5. 新增测试点 = 新建同名目录（四件套；`test_baseline` 无 cmds.sh，`run.sh` 直接调官方入口 `test-xv6.py`，为唯一例外）+ 根 Makefile 目标 + `run_all.sh` 登记 + `MATRIX.md` 增行。

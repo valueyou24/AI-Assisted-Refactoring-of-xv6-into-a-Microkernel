@@ -1,0 +1,28 @@
+
+xv6 kernel is booting
+
+[port] volume pid=2 state=11128 bytes
+[port] drive pid=3 state=8 bytes
+[port] line pid=4 state=144 bytes
+hart 2 starting
+hart 1 starting
+init: starting sh
+$ mkdir /mnt
+$ mkdir /fat
+$ mount ext2 /mnt
+mount: ext2 on /mnt dev 2
+$ mount fat32 /fat
+mount: fat32 on /fat dev 3
+$ echo EXT2_STORM_PROBE > /mnt/probe.txt
+$ echo FAT_STORM_PROBE > /fat/probe.txt
+$ umountstress ext2 /mnt 2 /mnt/probe.txt 256
+UMOUNT_STRESS_OK ext2 256 loops 7 ticks
+$ cat /mnt/probe.txt
+EXT2_STORM_PROBE
+$ umountstress fat32 /fat 3 /fat/probe.txt 256
+UMOUNT_STRESS_OK fat32 256 loops 6 ticks
+$ cat /fat/probe.txt
+FAT_STORM_PROBE
+$ echo MOUNT_STORM_DONE
+MOUNT_STORM_DONE
+$ 

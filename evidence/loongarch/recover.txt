@@ -1,0 +1,83 @@
+
+xv6 kernel is booting
+
+[port] volume pid=2 state=11152 bytes
+[port] drive pid=3 state=8 bytes
+[port] line pid=4 state=144 bytes
+init: starting sh
+$ mkdir /mnt
+$ mkdir /fat
+$ mount ext2 /mnt
+mount: ext2 on /mnt dev 2
+$ mount fat32 /fat
+mount: fat32 on /fat dev 3
+$ echo EXT2_LIVE > /mnt/test
+$ echo FAT_LIVE > /fat/test
+$ deepcheck run
+volume pid=2 calls=84 resets=0 cancelled=0 blocks=53
+drive pid=3 calls=148 resets=0 cancelled=0 blocks=0
+line pid=4 calls=256 resets=0 cancelled=0 blocks=0
+usertrap(): unexpected trapcause 40000 pid=2
+            era=0x9634 badv=0x0 badi=0x29c0a061 sp=0x47f60 crmd=0xb0 prmd=0x7
+[port] restored volume pid=2
+role 1 recovered, same fd writable
+usertrap(): unexpected trapcause 40000 pid=3
+            era=0xc4 badv=0x0 badi=0x29c0a061 sp=0xae90 crmd=0xb0 prmd=0x7
+[port] restored drive pid=3
+role 2 recovered, same fd writable
+usertrap(): unexpected trapcause 40000 pid=4
+            era=0x274 badv=0x0 badi=0x29c0a061 sp=0xaf80 crmd=0xb0 prmd=0x7
+[port] restored line pid=4
+role 3 recovered, same fd writable
+[port] restored drive pid=3
+volume pid=2 calls=100 resets=1 cancelled=1 blocks=97
+drive pid=3 calls=214 resets=2 cancelled=2 blocks=0
+line pid=4 calls=264 resets=1 cancelled=1 blocks=0
+DEEPCHECK PASS rollback + offset + 3 faults + timeout
+$ deepcheck run
+volume pid=2 calls=107 resets=1 cancelled=1 blocks=97
+drive pid=3 calls=223 resets=2 cancelled=2 blocks=0
+line pid=4 calls=297 resets=1 cancelled=1 blocks=0
+usertrap(): unexpected trapcause 40000 pid=2
+            era=0x9634 badv=0x0 badi=0x29c0a061 sp=0x47f60 crmd=0xb0 prmd=0x7
+[port] restored volume pid=2
+role 1 recovered, same fd writable
+usertrap(): unexpected trapcause 40000 pid=3
+            era=0xc4 badv=0x0 badi=0x29c0a061 sp=0xae90 crmd=0xb0 prmd=0x7
+[port] restored drive pid=3
+role 2 recovered, same fd writable
+usertrap(): unexpected trapcause 40000 pid=4
+            era=0x274 badv=0x0 badi=0x29c0a061 sp=0xaf80 crmd=0xb0 prmd=0x7
+[port] restored line pid=4
+role 3 recovered, same fd writable
+[port] restored drive pid=3
+volume pid=2 calls=123 resets=2 cancelled=2 blocks=141
+drive pid=3 calls=282 resets=4 cancelled=4 blocks=0
+line pid=4 calls=305 resets=2 cancelled=2 blocks=0
+DEEPCHECK PASS rollback + offset + 3 faults + timeout
+$ deepcheck run
+volume pid=2 calls=130 resets=2 cancelled=2 blocks=141
+drive pid=3 calls=291 resets=4 cancelled=4 blocks=0
+line pid=4 calls=338 resets=2 cancelled=2 blocks=0
+usertrap(): unexpected trapcause 40000 pid=2
+            era=0x9634 badv=0x0 badi=0x29c0a061 sp=0x47f60 crmd=0xb0 prmd=0x7
+[port] restored volume pid=2
+role 1 recovered, same fd writable
+usertrap(): unexpected trapcause 40000 pid=3
+            era=0xc4 badv=0x0 badi=0x29c0a061 sp=0xae90 crmd=0xb0 prmd=0x7
+[port] restored drive pid=3
+role 2 recovered, same fd writable
+usertrap(): unexpected trapcause 40000 pid=4
+            era=0x274 badv=0x0 badi=0x29c0a061 sp=0xaf80 crmd=0xb0 prmd=0x7
+[port] restored line pid=4
+role 3 recovered, same fd writable
+[port] restored drive pid=3
+volume pid=2 calls=146 resets=3 cancelled=3 blocks=185
+drive pid=3 calls=350 resets=6 cancelled=6 blocks=0
+line pid=4 calls=346 resets=3 cancelled=3 blocks=0
+DEEPCHECK PASS rollback + offset + 3 faults + timeout
+$ cat /mnt/test
+EXT2_LIVE
+$ cat /fat/test
+FAT_LIVE
+$ 

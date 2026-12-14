@@ -1,0 +1,64 @@
+
+xv6 kernel is booting
+
+[port] volume pid=2 state=11128 bytes
+[port] drive pid=3 state=8 bytes
+[port] line pid=4 state=144 bytes
+init: starting sh
+$ 
+--- host cut power / same disk ---
+
+xv6 kernel is booting
+
+[port] volume pid=2 state=11128 bytes
+[port] drive pid=3 state=8 bytes
+[port] line pid=4 state=144 bytes
+recovering tail 0 dst 551
+recovering tail 1 dst 46
+recovering tail 2 dst 562
+recovering tail 3 dst 563
+recovering tail 4 dst 35
+init: starting sh
+$ ls
+.              1 1 1024
+..             1 1 1024
+README         2 2 2425
+hello.c        2 3 95
+tests          1 4 112
+deepcheck      2 10 13144
+cat            2 11 13144
+echo           2 12 13144
+forktest       2 13 13144
+grep           2 14 13144
+init           2 15 13160
+kill           2 16 9048
+ln             2 17 13144
+ls             2 18 13144
+mkdir          2 19 13144
+mount          2 20 13144
+umount         2 21 13144
+umountstress   2 22 13144
+rm             2 23 13144
+sh             2 24 17256
+stressfs       2 25 13144
+hello          2 26 9048
+test1          2 27 13144
+test2          2 28 13144
+unlinkopen     2 29 13144
+bigfile        2 30 13144
+vfsbench       2 31 13160
+usertests      2 32 42968
+grind          2 33 13160
+wc             2 34 13144
+zombie         2 35 9048
+logstress      2 36 13144
+forphan        2 37 13144
+dorphan        2 38 13144
+console        3 39 0
+f0             2 40 8000
+f1             2 41 8000
+f2             2 42 8000
+f3             2 43 8000
+f4             2 44 8000
+f5             2 45 8000
+$ 

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 930" width="1600" height="930" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"><title>一条写请求什么时候可以恢复</title><defs><marker id="blue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path d="M0 0L7 4L0 8Z" fill="#215baf"/></marker><marker id="teal" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path d="M0 0L7 4L0 8Z" fill="#047567"/></marker><marker id="gold" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path d="M0 0L7 4L0 8Z" fill="#ac5227"/></marker></defs>
+<rect x="0" y="0" width="1600" height="930" rx="0" fill="#f7fafc" stroke="none" stroke-width="2"/>
+<text x="66" y="65" fill="#132d46" font-size="38" font-weight="700" text-anchor="start">一条写请求什么时候可以恢复</text>
+<text x="68" y="108" fill="#48627a" font-size="22" font-weight="400" text-anchor="start">以 volume 收到 DISCARD 为例。用户态完成日志计算后触发异常，尚未进入回复系统调用。</text>
+<text x="1530" y="67" fill="#047567" font-size="24" font-weight="700" text-anchor="end">DeepSystem   /   02</text>
+<rect x="65" y="147" width="260" height="65" rx="14" fill="#132d46" stroke="none" stroke-width="2"/>
+<text x="195" y="190" fill="white" font-size="25" font-weight="700" text-anchor="middle">调用进程</text>
+<path d="M195 212V886" stroke="#ccdae3" stroke-width="3" stroke-dasharray="7 7"/>
+<rect x="455" y="147" width="260" height="65" rx="14" fill="#215baf" stroke="none" stroke-width="2"/>
+<text x="585" y="190" fill="white" font-size="25" font-weight="700" text-anchor="middle">内核端口</text>
+<path d="M585 212V886" stroke="#ccdae3" stroke-width="3" stroke-dasharray="7 7"/>
+<rect x="865" y="147" width="260" height="65" rx="14" fill="#132d46" stroke="none" stroke-width="2"/>
+<text x="995" y="190" fill="white" font-size="25" font-weight="700" text-anchor="middle">volume</text>
+<path d="M995 212V886" stroke="#ccdae3" stroke-width="3" stroke-dasharray="7 7"/>
+<rect x="1265" y="147" width="260" height="65" rx="14" fill="#132d46" stroke="none" stroke-width="2"/>
+<text x="1395" y="190" fill="white" font-size="25" font-weight="700" text-anchor="middle">drive / 设备</text>
+<path d="M1395 212V886" stroke="#ccdae3" stroke-width="3" stroke-dasharray="7 7"/>
+<path d="M195 286L585 286" stroke="#215baf" stroke-width="3" marker-end="url(#blue)" />
+<text x="390" y="270" fill="#215baf" font-size="22" font-weight="600" text-anchor="middle">请求，等待结果</text>
+<path d="M585 357L995 357" stroke="#215baf" stroke-width="3" marker-end="url(#blue)" />
+<text x="790" y="341" fill="#215baf" font-size="22" font-weight="600" text-anchor="middle">serve 领取请求</text>
+<rect x="826" y="386" width="338" height="68" rx="14" fill="#e1f5ef" stroke="none" stroke-width="2"/>
+<text x="995" y="430" fill="#047567" font-size="23" font-weight="600" text-anchor="middle">暂存修改，尚未落盘</text>
+<rect x="56" y="482" width="1488" height="196" rx="14" fill="#fff2e8" stroke="#f2ceb2" stroke-width="2"/>
+<text x="92" y="524" fill="#ac5227" font-size="25" font-weight="700" text-anchor="start">提交前故障</text>
+<path d="M995 551L585 551" stroke="#ac5227" stroke-width="3" marker-end="url(#gold)" />
+<text x="790" y="535" fill="#ac5227" font-size="22" font-weight="600" text-anchor="middle">非法指令陷入</text>
+<path d="M585 626L195 626" stroke="#ac5227" stroke-width="3" marker-end="url(#gold)" />
+<text x="390" y="610" fill="#ac5227" font-size="22" font-weight="600" text-anchor="middle">取消请求，返回 −1</text>
+<text x="641" y="624" fill="#ac5227" font-size="23" font-weight="600" text-anchor="start">还原已确认状态，清空暂存区并重入服务</text>
+<text x="1395" y="585" fill="#ac5227" font-size="22" font-weight="600" text-anchor="middle">未收到写请求</text>
+<path d="M195 742L585 742" stroke="#047567" stroke-width="3" marker-end="url(#teal)" />
+<text x="390" y="726" fill="#047567" font-size="22" font-weight="600" text-anchor="middle">新请求</text>
+<path d="M585 742L995 742" stroke="#047567" stroke-width="3" marker-end="url(#teal)" />
+<text x="790" y="726" fill="#047567" font-size="22" font-weight="600" text-anchor="middle">使用旧句柄</text>
+<path d="M995 742L1395 742" stroke="#047567" stroke-width="3" marker-end="url(#teal)" />
+<text x="1195" y="726" fill="#047567" font-size="22" font-weight="600" text-anchor="middle">经端口提交写集</text>
+<path d="M1395 809L585 809" stroke="#047567" stroke-width="3" marker-end="url(#teal)" />
+<text x="990" y="793" fill="#047567" font-size="22" font-weight="600" text-anchor="middle">完成设备写入，更新检查点</text>
+<path d="M585 876L195 876" stroke="#047567" stroke-width="3" marker-end="url(#teal)" />
+<text x="390" y="860" fill="#047567" font-size="22" font-weight="600" text-anchor="middle">确认成功</text>
+<text x="1490" y="882" fill="#48627a" font-size="21" font-weight="400" text-anchor="end">边界   ·   中途断电依赖具体文件系统的恢复机制</text>
+</svg>

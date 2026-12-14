@@ -1,0 +1,47 @@
+
+xv6 kernel is booting
+
+[port] volume pid=2 state=11152 bytes
+[port] drive pid=3 state=8 bytes
+[port] line pid=4 state=144 bytes
+init: starting sh
+$ mkdir /mnt
+$ mount ext2 /mnt
+mount: ext2 on /mnt dev 2
+$ cat /mnt/hello.c
+#include "kernel/types.h"
+#include "user/user.h"
+
+void
+main()
+{
+  printf("Hello, world!\n");
+}
+$ cat /mnt/verylongfilename.txt
+#include "kernel/types.h"
+#include "user/user.h"
+
+void
+main()
+{
+  printf("Hello, world!\n");
+}
+$ echo ext2-first > /mnt/a.txt
+$ cat /mnt/a.txt
+ext2-first
+$ echo ext2-second > /mnt/a.txt
+$ cat /mnt/a.txt
+ext2-second
+$ rm /mnt/a.txt
+$ mkdir /mnt/d1
+$ mkdir /mnt/d1/d2
+$ echo ext2-nested > /mnt/d1/d2/f.txt
+$ cat /mnt/d1/d2/f.txt
+ext2-nested
+$ bigfile /mnt/bigfile
+bigfile: ok (1048576 bytes, full)
+$ wc /mnt/hostbig.bin
+0 1 1048576 /mnt/hostbig.bin
+$ echo EXT2_DONE
+EXT2_DONE
+$ 

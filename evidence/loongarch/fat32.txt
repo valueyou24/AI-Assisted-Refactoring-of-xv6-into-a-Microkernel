@@ -1,0 +1,41 @@
+
+xv6 kernel is booting
+
+[port] volume pid=2 state=11152 bytes
+[port] drive pid=3 state=8 bytes
+[port] line pid=4 state=144 bytes
+init: starting sh
+$ mkdir /fat
+$ mount fat32 /fat
+mount: fat32 on /fat dev 3
+$ ls /fat
+longfilename.t 2 3 13
+ShortLong.txt  2 4 13
+$ echo fat32-one > /fat/a.txt
+$ cat /fat/a.txt
+fat32-one
+$ echo fat32-two > /fat/a.txt
+$ cat /fat/a.txt
+fat32-two
+$ echo > /fat/e.txt
+$ cat /fat/e.txt
+$ rm /fat/a.txt
+$ rm /fat/e.txt
+$ mkdir /fat/d1
+$ mkdir /fat/d1/d2
+$ echo fat-nested > /fat/d1/d2/f.txt
+$ cat /fat/d1/d2/f.txt
+fat-nested
+$ ls /fat
+longfilename.t 2 3 13
+ShortLong.txt  2 4 13
+d1             1 5 0
+$ cat /fat/longfilename.txt
+fat32-lfn-ok
+$ cat /fat/shortlong.txt
+fat32-lfn-ok
+$ cat /fat/longfi~1.txt
+fat32-lfn-ok
+$ echo FAT32_DONE
+FAT32_DONE
+$ 

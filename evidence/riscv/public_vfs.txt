@@ -1,0 +1,49 @@
+
+xv6 kernel is booting
+
+[port] volume pid=2 state=11128 bytes
+[port] drive pid=3 state=8 bytes
+[port] line pid=4 state=144 bytes
+init: starting sh
+$ mkdir /mnt
+$ mount ext2 /mnt
+mount: ext2 on /mnt dev 2
+$ cd tests
+$ ls
+.              1 4 112
+..             1 1 1024
+cmds.sh        2 5 73
+hello.c        2 6 96
+test1          2 7 13144
+test2          2 8 13144
+hello          2 9 9048
+$ cat cmds.sh | sh
+$ $ mkdir: /mnt failed to create
+$ $ 
+--------- test1: begin... -----------------{
+test_copy_file(/mnt/hello.c,/hello.c): succeed
+test_copy_file(/mnt/hello.c,/tests/hello.c): succeed
+test_copy_file(/hello.c,/mnt/hello.c): succeed
+test_copy_file(/tests/hello.c,/mnt/hello.c): succeed
+----------- test1: finished -----------------}
+$ 
+--------- test2: begin... ---------------------{
+将从 xv6 文件系统复制文件到 EXT2 文件系统
+
+✓ 文件复制成功！
+
+验证复制结果:
+✓ 复制成功！文件内容: 
+#include "kernel/types.h"
+#include "user/user.h"
+void main () {
+  printf ("Hello, world!\n");
+}
+
+现在您可以用以下命令查看复制的文件:
+cat /mnt/hello.c
+test_cross_fs_copy(): succeed
+--------- test2: finished -------------------}
+$ $ echo PUBLIC_VFS_DONE
+PUBLIC_VFS_DONE
+$ 

@@ -4,7 +4,7 @@
 
 ## 目的
 
-在改造后的系统上运行 xv6-riscv rev5 自带的官方回归测试，确认原有进程、内存、文件系统与系统调用行为不退化。对应赛题任务 3（通过自带测例）。
+在改造后的系统上运行 xv6-riscv rev5 自带的官方回归测试，确认原有进程、内存、文件系统与系统调用行为不退化。对应proj7 任务 2（通过自带测例）。
 
 ## 覆盖点
 
@@ -20,5 +20,5 @@
 
 ## 关联
 
-- 赛题任务 3。
-- 完整版结果证据：`tests/evidence/usertests-full-*.txt`。
+- proj7 任务 2。
+- 完整版结果证据：[RISC-V](../../evidence/riscv/full.txt) / [LoongArch](../../evidence/loongarch/full.txt)。

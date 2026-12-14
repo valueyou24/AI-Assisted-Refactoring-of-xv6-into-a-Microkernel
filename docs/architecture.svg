@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 930" width="1600" height="930" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"><title>从应用到设备的两条请求路径</title><defs><marker id="blue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path d="M0 0L7 4L0 8Z" fill="#215baf"/></marker><marker id="teal" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path d="M0 0L7 4L0 8Z" fill="#047567"/></marker><marker id="gold" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path d="M0 0L7 4L0 8Z" fill="#ac5227"/></marker></defs>
+<rect x="0" y="0" width="1600" height="930" rx="0" fill="#f7fafc" stroke="none" stroke-width="2"/>
+<text x="66" y="65" fill="#132d46" font-size="38" font-weight="700" text-anchor="start">从应用到设备的两条请求路径</text>
+<text x="68" y="108" fill="#48627a" font-size="22" font-weight="400" text-anchor="start">三个常驻服务分别使用独立页表。箭头表示请求和应答，服务之间的调用也经过内核端口。</text>
+<text x="1530" y="67" fill="#047567" font-size="24" font-weight="700" text-anchor="end">DeepSystem   /   01</text>
+<rect x="68" y="148" width="1464" height="90" rx="14" fill="#132d46" stroke="none" stroke-width="2"/>
+<text x="100" y="204" fill="white" font-size="29" font-weight="700" text-anchor="start">应用进程</text>
+<text x="340" y="203" fill="white" font-size="26" font-weight="400" text-anchor="start">sh  ·  usertests  ·  deepcheck  ·  VFS 测例</text>
+<text x="1490" y="202" fill="#c5eef0" font-size="23" font-weight="400" text-anchor="end">保留原有文件描述符接口</text>
+<path d="M302 246L302 304" stroke="#215baf" stroke-width="3" marker-end="url(#blue)" marker-start="url(#blue)"/>
+<text x="324" y="282" fill="#215baf" font-size="21" font-weight="600" text-anchor="start">经内核文件代理与 IPC</text>
+<path d="M1300 246L1300 304" stroke="#215baf" stroke-width="3" marker-end="url(#blue)" marker-start="url(#blue)"/>
+<text x="1322" y="282" fill="#215baf" font-size="21" font-weight="600" text-anchor="start">经内核 IPC</text>
+<rect x="68" y="316" width="458" height="182" rx="14" fill="#e2f5f1" stroke="#9ecfc8" stroke-width="2"/>
+<text x="96" y="363" fill="#047567" font-size="32" font-weight="700" text-anchor="start">volume</text>
+<text x="498" y="361" fill="#047567" font-size="24" font-weight="600" text-anchor="end">文件系统</text>
+<text x="96" y="419" fill="#132d46" font-size="25" font-weight="400" text-anchor="start">路径、挂载、句柄与写集</text>
+<text x="96" y="462" fill="#415e76" font-size="21" font-weight="400" text-anchor="start">xv6   /   ext2   /   FAT32</text>
+<path d="M297 507L297 574" stroke="#047567" stroke-width="3" marker-end="url(#teal)" marker-start="url(#teal)"/>
+<rect x="571" y="316" width="458" height="182" rx="14" fill="#e2f5f1" stroke="#9ecfc8" stroke-width="2"/>
+<text x="599" y="363" fill="#047567" font-size="32" font-weight="700" text-anchor="start">drive</text>
+<text x="1001" y="361" fill="#047567" font-size="24" font-weight="600" text-anchor="end">块设备驱动</text>
+<text x="599" y="419" fill="#132d46" font-size="25" font-weight="400" text-anchor="start">分区寻址、请求头与描述符</text>
+<text x="599" y="462" fill="#415e76" font-size="21" font-weight="400" text-anchor="start">读写方向   /   状态重试</text>
+<path d="M800 507L800 574" stroke="#047567" stroke-width="3" marker-end="url(#teal)" marker-start="url(#teal)"/>
+<rect x="1074" y="316" width="458" height="182" rx="14" fill="#e2f5f1" stroke="#9ecfc8" stroke-width="2"/>
+<text x="1102" y="363" fill="#047567" font-size="32" font-weight="700" text-anchor="start">line</text>
+<text x="1504" y="361" fill="#047567" font-size="24" font-weight="600" text-anchor="end">终端服务</text>
+<text x="1102" y="419" fill="#132d46" font-size="25" font-weight="400" text-anchor="start">整行缓存、编辑与回显</text>
+<text x="1102" y="462" fill="#415e76" font-size="21" font-weight="400" text-anchor="start">退格   /   Ctrl-U   /   Ctrl-D</text>
+<path d="M1303 507L1303 574" stroke="#047567" stroke-width="3" marker-end="url(#teal)" marker-start="url(#teal)"/>
+<text x="332" y="548" fill="#047567" font-size="21" font-weight="400" text-anchor="start">提交写集</text>
+<text x="835" y="548" fill="#047567" font-size="21" font-weight="400" text-anchor="start">块请求</text>
+<text x="1336" y="548" fill="#047567" font-size="21" font-weight="400" text-anchor="start">原始字节</text>
+<rect x="68" y="584" width="1464" height="168" rx="14" fill="#e8f0ff" stroke="#b6cfee" stroke-width="2"/>
+<text x="101" y="633" fill="#215baf" font-size="27" font-weight="700" text-anchor="start">内核</text>
+<text x="291" y="634" fill="#215baf" font-size="26" font-weight="700" text-anchor="start">FIFO 端口与同步 IPC</text>
+<text x="798" y="634" fill="#215baf" font-size="26" font-weight="700" text-anchor="start">页表与调度</text>
+<text x="1149" y="634" fill="#215baf" font-size="26" font-weight="700" text-anchor="start">设备访问校验</text>
+<text x="101" y="704" fill="#455a74" font-size="21" font-weight="400" text-anchor="start">保留机制</text>
+<text x="291" y="704" fill="#132d46" font-size="23" font-weight="400" text-anchor="start">句柄代理  ·  恢复检查点</text>
+<text x="798" y="704" fill="#132d46" font-size="23" font-weight="400" text-anchor="start">异常返回  ·  超时检查</text>
+<text x="1149" y="704" fill="#132d46" font-size="23" font-weight="400" text-anchor="start">DMA 窗口  ·  IRQ  ·  UART</text>
+<path d="M782 759L782 815" stroke="#215baf" stroke-width="3" marker-end="url(#blue)" marker-start="url(#blue)"/>
+<path d="M1303 759L1303 815" stroke="#215baf" stroke-width="3" marker-end="url(#blue)" marker-start="url(#blue)"/>
+<rect x="68" y="824" width="1464" height="76" rx="14" fill="#fff" stroke="#ccdae3" stroke-width="2"/>
+<text x="100" y="873" fill="#132d46" font-size="26" font-weight="700" text-anchor="start">QEMU virt</text>
+<text x="371" y="872" fill="#132d46" font-size="24" font-weight="400" text-anchor="start">RISC-V  /  LoongArch</text>
+<text x="770" y="872" fill="#132d46" font-size="24" font-weight="400" text-anchor="start">VirtIO MMIO  /  PCI</text>
+<text x="1257" y="872" fill="#132d46" font-size="24" font-weight="400" text-anchor="start">16550A 串口</text>
+</svg>

@@ -1,0 +1,45 @@
+
+xv6 kernel is booting
+
+[port] volume pid=2 state=11152 bytes
+[port] drive pid=3 state=8 bytes
+[port] line pid=4 state=144 bytes
+init: starting sh
+$ mkdir /mnt
+$ mkdir /fat
+$ mount ext2 /mnt
+mount: ext2 on /mnt dev 2
+$ mount fat32 /fat
+mount: fat32 on /fat dev 3
+$ echo persist-ext2 > /mnt/persist.txt
+$ cat /mnt/persist.txt
+persist-ext2
+$ echo persist-fat > /fat/p.txt
+$ cat /fat/p.txt
+persist-fat
+$ bigfile /mnt/bigfile keep
+bigfile: ok (1048576 bytes, keep)
+$ echo PERSIST_WRITE_DONE
+PERSIST_WRITE_DONE
+$ 
+xv6 kernel is booting
+
+[port] volume pid=2 state=11152 bytes
+[port] drive pid=3 state=8 bytes
+[port] line pid=4 state=144 bytes
+init: starting sh
+$ mount ext2 /mnt
+mount: ext2 on /mnt dev 2
+$ mount fat32 /fat
+mount: fat32 on /fat dev 3
+$ cat /mnt/persist.txt
+persist-ext2
+$ cat /fat/p.txt
+persist-fat
+$ bigfile /mnt/bigfile verify
+bigfile: ok (1048576 bytes, verify)
+$ wc /mnt/hostbig.bin
+0 1 1048576 /mnt/hostbig.bin
+$ echo PERSIST_READ_DONE
+PERSIST_READ_DONE
+$ 

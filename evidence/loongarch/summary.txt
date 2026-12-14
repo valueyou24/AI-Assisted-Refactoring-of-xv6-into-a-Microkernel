@@ -1,0 +1,21 @@
+QEMU emulator version 11.1.4
+kernel/kernel 2ddfc14a91918491808cb557500f972dbc3def0c658c58de213072f838d052d5
+fs.img d207e74858a3268d142b59651ed9a2c8a71e0b25bbd6bb9f5bb8343957791051
+loongarch recover PASS 3 CPU 7.13 s
+loongarch public_vfs PASS 1 CPU 0.65 s
+loongarch error PASS 1 CPU 1.05 s
+loongarch semantics PASS 1 CPU 1.15 s
+loongarch mount_lifecycle PASS 1 CPU 1.12 s
+loongarch ext2 PASS 1 CPU 7.27 s
+loongarch fat32 PASS 1 CPU 0.75 s
+loongarch persist PASS 1 CPU 8.24 s
+loongarch mount_storm PASS 3 CPU 1.38 s
+loongarch remount_io PASS 1 CPU 16.49 s
+loongarch smp PASS 3 CPU 42.52 s
+loongarch quick PASS 1 CPU 59.78 s
+loongarch full PASS 1 CPU 103.12 s
+loongarch quick 3 CPU PASS
+loongarch full 3 CPU PASS
+loongarch forphan PASS attempt 1
+loongarch dorphan PASS attempt 1
+loongarch logstress PASS attempt 1

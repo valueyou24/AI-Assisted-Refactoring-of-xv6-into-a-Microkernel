@@ -1,0 +1,21 @@
+QEMU emulator version 11.1.4
+kernel/kernel 6440a5adc4bf21568df369c3f754bc52e54aab47d4521992570dd568688d49ba
+fs.img f897c30f5ca36c765d4911798a9a4aa0eb614fe73520037b27be8dcb7bbe83fe
+riscv recover PASS 3 CPU 5.55 s
+riscv public_vfs PASS 1 CPU 0.86 s
+riscv error PASS 1 CPU 1.3 s
+riscv semantics PASS 1 CPU 1.51 s
+riscv mount_lifecycle PASS 1 CPU 1.33 s
+riscv ext2 PASS 1 CPU 13.43 s
+riscv fat32 PASS 1 CPU 1.03 s
+riscv persist PASS 1 CPU 10.93 s
+riscv mount_storm PASS 3 CPU 2.12 s
+riscv remount_io PASS 1 CPU 32.87 s
+riscv smp PASS 3 CPU 72.91 s
+riscv quick PASS 1 CPU 52.62 s
+riscv full PASS 1 CPU 99.67 s
+riscv quick 3 CPU PASS
+riscv full 3 CPU PASS
+riscv forphan PASS attempt 1
+riscv dorphan PASS attempt 1
+riscv logstress PASS attempt 1

@@ -3,3 +3,5 @@
 *.mp4 binary
 *.zip binary
 *.wav binary
+# Preserve exact serial bytes, including shell prompts and terminal whitespace.
+evidence/*/*.txt -text whitespace=-trailing-space

@@ -16,7 +16,6 @@ tests/
 |-- full_usertests.sh            complete usertests (without -q)
 |-- runner/
 |   `-- run_qemu_case.py         QEMU test driver
-|-- evidence/                    archived passing evidence (README + raw logs)
 |-- test_baseline/               official tests A: usertests (quick/full)
 |-- public_vfs/                  official tests B: public VFS flow replica
 |-- ext2/                        ext2 surface (double-indirect, long names)
@@ -34,8 +33,8 @@ Each test-point directory follows a uniform kit: `README.md` (bilingual four-sec
 
 ## Test Points
 
-- `test_baseline`: stock bundled tests (contest task 3), `usertests -q`; the complete run is handled by `full_usertests.sh`.
-- `public_vfs`: byte-faithful replica of the official VFS evaluation flow (contest task 4).
+- `test_baseline`: stock bundled tests (proj7 task 2), `usertests -q`; the complete run is handled by `full_usertests.sh`.
+- `public_vfs`: byte-faithful replica of the official VFS evaluation flow (proj7 task 2).
 - `ext2`: mount/read/write/unlink/nested dirs/long-name alias/1 MiB double-indirect files/external big files.
 - `fat32`: mount/8.3 operations/nested dirs/three LFN access paths.
 - `error`: invalid mounts, cross-filesystem links, removing missing files — no panic allowed.
@@ -64,20 +63,14 @@ bash tests/full_usertests.sh loongarch
 make verify-all                # env check + everything above
 ```
 
-## Pre-push Gate
+## Proj7-Deep
 
-All of the following must be green before every push to the remote:
-
-```sh
-bash tests/run_all.sh                      # 22/22 on both architectures
-bash tests/full_usertests.sh riscv         # complete usertests, no -q
-bash tests/full_usertests.sh loongarch
-```
+See [reproduction steps](../docs/RUN.md) and [archived logs](../evidence/README.md). The Bash commands above describe the upstream GNU route. Our recorded runs used the Python harness.
 
 ## Conventions
 
 1. Command files: single-session test points use `cmds.sh`; multi-session ones use `<phase>.cmds.sh` (e.g. `write.cmds.sh`/`read.cmds.sh`).
 2. Assertion style: `--expect` lists success markers, `--expect-count` proves exact transition counts, and `--reject` lists failure/abnormality strings; every test point includes `panic:`/`kerneltrap` negative assertions.
 3. Cases using `--prompt-wait` wait for a stable shell prompt before the first and subsequent commands; a prompt timeout is a hard failure, preventing UART input loss from being misclassified as a kernel defect.
-4. `logs/` holds local run products and is not tracked; final passing evidence goes to `evidence/`.
+4. `logs/` holds local run products and is not tracked; final passing evidence goes to `../evidence/`.
 5. Adding a test point = new directory (the kit) + root Makefile target + registration in `run_all.sh` + a new row in `MATRIX.md`.
