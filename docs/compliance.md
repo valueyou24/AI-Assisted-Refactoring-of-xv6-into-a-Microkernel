@@ -1,5 +1,21 @@
 # 来源与许可证
 
+## 可追溯的修改范围
+
+[源码树来源说明](../src/README.md) · [公共头文件中的来源声明](../src/kernel/types.h) · [技术文档导航](README.md) · [版本记录](PROGRESS.md)
+
+| 类别 | 上游或作者 | 使用方式与本队改动 |
+| --- | --- | --- |
+| 基础系统 | MIT xv6-riscv rev5，经北航扩展 | 复用调度、虚存、陷阱、系统调用框架和原有应用。改造服务启动、异常返回、文件代理与设备传输 |
+| 北航模块 | HandsoMeOS `41290d3` | 对比 `dfe18a2` 与 `dd0873d`，block.c、ext2.c、log.c、vfs.c 迁移前后字节相同。bio.c、fs.c、fat32.c 迁移时做了适配 |
+| 体系结构支持 | 北航版 HAL 及其声明的 xv6-loongarch-exp 移植来源 | 沿用平台接口，调整入口汇编、节权限、用户链接与服务陷阱路径 |
+| 公开测试材料 | xv6-extend-vfs `21a6ac68`、MIT rev5 及北航测试编排 | 保留上游测试输入与断言，增加宿主机驱动、三核成功次数检查和故障测试。测试原文与本次输出分目录存放 |
+| 本次开发 | DeepSystem，AI 使用见 [分轮记录](AI.md) | 编写端口、服务启动和恢复、用户态请求构造与行处理、暂存写、设备授权检查、实验和技术材料 |
+| 同题方案 | [425303](https://gitlab.eduxiji.net/T2026106179913076/project3328599-425303) 与 [425137](https://gitlab.eduxiji.net/T2026900029913064/project3328599-425137) 的 README | 用于了解监督进程与句柄设计。未引入其代码、测试成绩、视频和配图 |
+| 文档素材 | 本队源码、串口归档、ELF 审计与 CSV 样本 | 依据源码绘制结构与时序图，按各轮记录绘制统计图。录音使用中文合成语音，详见 [媒体说明](AI.md) |
+
+## 许可文本与第三方资料
+
 [项目首页](../README.md) · [开发记录](DEVLOG.md)
 
 - 起点为赛题指定的 [HandsoMeOS 北航扩展版](https://gitlab.eduxiji.net/educg-group-48534-3136859/T2026100069911110-2748/-/tree/41290d31543e3e092c146d0bfd266f3ea16b30ce)。本仓库首次提交 `dfe18a2` 留存导入内容，保留 [BSD-2-Clause 声明](../LICENSE) 和 [MIT 声明](../src/LICENSE)。原始教学系统来自 [MIT xv6-riscv rev5](https://github.com/mit-pdos/xv6-riscv/releases/tag/xv6-riscv-rev5)。

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="665" viewBox="0 0 1500 665" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"><title>文件服务恢复时，哪些内容需要保留？</title><desc>RISC-V 的 volume 可写段为 215,132 字节。图中横条按实际字节数绘制，不含用户栈。</desc>
+<rect x="0" y="0" width="1500" height="665" rx="0" fill="#f5f9fb"/>
+<text x="53" y="65" fill="#102e48" font-size="40" font-weight="700" text-anchor="start">文件服务恢复时，哪些内容需要保留？</text>
+<text x="54" y="112" fill="#496379" font-size="25" font-weight="400" text-anchor="start">RISC-V 的 volume 可写段为 215,132 字节。图中横条按实际字节数绘制，不含用户栈。</text>
+<text x="1445" y="63" fill="#007969" font-size="23" font-weight="700" text-anchor="end">ELF    /    VOLUME</text>
+<text x="55" y="237" fill="#102e48" font-size="28" font-weight="700" text-anchor="start">RISC-V</text>
+<rect x="255" y="198" width="1000" height="58" rx="5" fill="#cbddea"/>
+<rect x="255" y="198" width="51.72638194224941" height="58" rx="4" fill="#007969"/>
+<text x="255" y="183" fill="#007969" font-size="24" font-weight="700" text-anchor="start">保存 11,128 B</text>
+<text x="790" y="237" fill="#102e48" font-size="26" font-weight="700" text-anchor="middle">其余 204,004 B 在恢复时清空</text>
+<text x="1440" y="238" fill="#007969" font-size="34" font-weight="700" text-anchor="end">5.17%</text>
+<text x="1255" y="183" fill="#496379" font-size="23" font-weight="400" text-anchor="end">可写段共 215,132 B</text>
+<text x="55" y="392" fill="#102e48" font-size="28" font-weight="700" text-anchor="start">LoongArch</text>
+<rect x="255" y="353" width="1000" height="58" rx="5" fill="#cbddea"/>
+<rect x="255" y="353" width="51.83215899161539" height="58" rx="4" fill="#007969"/>
+<text x="255" y="338" fill="#007969" font-size="24" font-weight="700" text-anchor="start">保存 11,152 B</text>
+<text x="790" y="392" fill="#102e48" font-size="26" font-weight="700" text-anchor="middle">其余 204,004 B 在恢复时清空</text>
+<text x="1440" y="393" fill="#007969" font-size="34" font-weight="700" text-anchor="end">5.18%</text>
+<text x="1255" y="338" fill="#496379" font-size="23" font-weight="400" text-anchor="end">可写段共 215,156 B</text>
+<path d="M55 462 L1445 462" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="55" y="523" fill="#007969" font-size="30" font-weight="700" text-anchor="start">随回复保存</text>
+<text x="55" y="570" fill="#102e48" font-size="27" font-weight="400" text-anchor="start">挂载表、inode 引用和打开的对象</text>
+<text x="785" y="523" fill="#235c93" font-size="30" font-weight="700" text-anchor="start">清空后重建</text>
+<text x="785" y="570" fill="#102e48" font-size="27" font-weight="400" text-anchor="start">缓存、消息、待写块以及服务栈</text>
+<text x="55" y="628" fill="#496379" font-size="24" font-weight="400" text-anchor="start">保存比例只描述单次检查点复制量。内核仍为每个端口预留 32 KiB 快照容量。</text>
+</svg>

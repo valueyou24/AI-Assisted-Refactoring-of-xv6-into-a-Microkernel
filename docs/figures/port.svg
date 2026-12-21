@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="692" viewBox="0 0 1500 692" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"><title>一条请求如何占用并归还端口</title><desc>以同一端口上的两个请求为例。调用者取回结果后才轮到下一张票。</desc>
+<rect x="0" y="0" width="1500" height="692" rx="0" fill="#f5f9fb"/>
+<text x="53" y="65" fill="#102e48" font-size="40" font-weight="700" text-anchor="start">一条请求如何占用并归还端口</text>
+<text x="54" y="112" fill="#496379" font-size="25" font-weight="400" text-anchor="start">以同一端口上的两个请求为例。调用者取回结果后才轮到下一张票。</text>
+<text x="1445" y="63" fill="#007969" font-size="23" font-weight="700" text-anchor="end">IPC    /    FIFO</text>
+<text x="55" y="179" fill="#496379" font-size="25" font-weight="700" text-anchor="start">参与者</text>
+<text x="340" y="179" fill="#496379" font-size="25" font-weight="700" text-anchor="start">提交</text>
+<text x="602" y="179" fill="#496379" font-size="25" font-weight="700" text-anchor="start">领取</text>
+<text x="864" y="179" fill="#496379" font-size="25" font-weight="700" text-anchor="start">回复或取消</text>
+<text x="1162" y="179" fill="#496379" font-size="25" font-weight="700" text-anchor="start">归还票号</text>
+<path d="M340 198 L340 558" fill="none" stroke="#b1c4d1" stroke-width="2" stroke-dasharray="5 8"/>
+<path d="M602 198 L602 558" fill="none" stroke="#b1c4d1" stroke-width="2" stroke-dasharray="5 8"/>
+<path d="M864 198 L864 558" fill="none" stroke="#b1c4d1" stroke-width="2" stroke-dasharray="5 8"/>
+<path d="M1162 198 L1162 558" fill="none" stroke="#b1c4d1" stroke-width="2" stroke-dasharray="5 8"/>
+<text x="55" y="249" fill="#102e48" font-size="26" font-weight="700" text-anchor="start">端口状态</text>
+<rect x="214" y="209" width="123" height="64" rx="6" fill="#e4ebf0"/>
+<text x="275.5" y="250" fill="#102e48" font-size="23" font-weight="700" text-anchor="middle">IDLE</text>
+<rect x="343" y="209" width="256" height="64" rx="6" fill="#d8e9fa"/>
+<text x="471.0" y="250" fill="#102e48" font-size="25" font-weight="700" text-anchor="middle">QUEUED</text>
+<rect x="605" y="209" width="256" height="64" rx="6" fill="#d8f1ec"/>
+<text x="733.0" y="250" fill="#102e48" font-size="25" font-weight="700" text-anchor="middle">BUSY</text>
+<rect x="867" y="209" width="292" height="64" rx="6" fill="#fce7db"/>
+<text x="1013.0" y="250" fill="#102e48" font-size="25" font-weight="700" text-anchor="middle">DONE 后回到 IDLE</text>
+<rect x="1165" y="209" width="280" height="64" rx="6" fill="#e4ebf0"/>
+<text x="1305.0" y="250" fill="#102e48" font-size="25" font-weight="700" text-anchor="middle">IDLE</text>
+<text x="55" y="337" fill="#102e48" font-size="26" font-weight="700" text-anchor="start">调用者 A</text>
+<rect x="214" y="297" width="123" height="64" rx="6" fill="#d8e9fa"/>
+<text x="275.5" y="338" fill="#102e48" font-size="23" font-weight="400" text-anchor="middle">复制输入</text>
+<rect x="343" y="297" width="256" height="64" rx="6" fill="#dbe6ee"/>
+<text x="471.0" y="338" fill="#102e48" font-size="25" font-weight="400" text-anchor="middle">等待服务</text>
+<rect x="605" y="297" width="256" height="64" rx="6" fill="#dbe6ee"/>
+<text x="733.0" y="338" fill="#102e48" font-size="25" font-weight="400" text-anchor="middle">等待服务</text>
+<rect x="867" y="297" width="292" height="64" rx="6" fill="#d8e9fa"/>
+<text x="1013.0" y="338" fill="#102e48" font-size="25" font-weight="400" text-anchor="middle">复制输出</text>
+<rect x="1165" y="297" width="280" height="64" rx="6" fill="#d8f1ec"/>
+<text x="1305.0" y="338" fill="#102e48" font-size="25" font-weight="400" text-anchor="middle">完成</text>
+<text x="55" y="425" fill="#102e48" font-size="26" font-weight="700" text-anchor="start">服务进程</text>
+<rect x="214" y="385" width="123" height="64" rx="6" fill="#dbe6ee"/>
+<text x="275.5" y="426" fill="#102e48" font-size="23" font-weight="400" text-anchor="middle">等待</text>
+<rect x="343" y="385" width="256" height="64" rx="6" fill="#dbe6ee"/>
+<text x="471.0" y="426" fill="#102e48" font-size="25" font-weight="400" text-anchor="middle">等待调度</text>
+<rect x="605" y="385" width="256" height="64" rx="6" fill="#d8f1ec"/>
+<text x="733.0" y="426" fill="#102e48" font-size="25" font-weight="400" text-anchor="middle">处理请求</text>
+<rect x="867" y="385" width="292" height="64" rx="6" fill="#dbe6ee"/>
+<text x="1013.0" y="426" fill="#102e48" font-size="25" font-weight="400" text-anchor="middle">等待下条请求</text>
+<rect x="1165" y="385" width="280" height="64" rx="6" fill="#dbe6ee"/>
+<text x="1305.0" y="426" fill="#102e48" font-size="25" font-weight="400" text-anchor="middle">等待</text>
+<text x="55" y="513" fill="#102e48" font-size="26" font-weight="700" text-anchor="start">调用者 B</text>
+<rect x="214" y="473" width="123" height="64" rx="6" fill="#dbe6ee"/>
+<text x="275.5" y="514" fill="#102e48" font-size="23" font-weight="400" text-anchor="middle">取票</text>
+<rect x="343" y="473" width="256" height="64" rx="6" fill="#dbe6ee"/>
+<text x="471.0" y="514" fill="#102e48" font-size="25" font-weight="400" text-anchor="middle">睡眠等待</text>
+<rect x="605" y="473" width="256" height="64" rx="6" fill="#dbe6ee"/>
+<text x="733.0" y="514" fill="#102e48" font-size="25" font-weight="400" text-anchor="middle">睡眠等待</text>
+<rect x="867" y="473" width="292" height="64" rx="6" fill="#dbe6ee"/>
+<text x="1013.0" y="514" fill="#102e48" font-size="25" font-weight="400" text-anchor="middle">睡眠等待</text>
+<rect x="1165" y="473" width="280" height="64" rx="6" fill="#d8f1ec"/>
+<text x="1305.0" y="514" fill="#102e48" font-size="25" font-weight="400" text-anchor="middle">获准提交</text>
+<text x="54" y="604" fill="#b04420" font-size="26" font-weight="700" text-anchor="start">异常路径</text>
+<text x="210" y="604" fill="#102e48" font-size="25" font-weight="400" text-anchor="start">服务在 BUSY 阶段异常，内核恢复状态并返回 −1，等待者按相同流程归还票号。</text>
+<text x="54" y="656" fill="#235c93" font-size="26" font-weight="700" text-anchor="start">并发约束</text>
+<text x="210" y="656" fill="#102e48" font-size="25" font-weight="400" text-anchor="start">即使端口已经回到 IDLE，下一位调用者也要等上一位完成输出复制。</text>
+</svg>

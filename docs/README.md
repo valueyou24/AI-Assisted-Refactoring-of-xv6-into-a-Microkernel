@@ -1,0 +1,25 @@
+# Proj7-Deep 技术资料
+
+[项目首页](../README.md) · [技术报告 PDF](DeepSystem-Report.pdf) · [作品进展汇报 PPTX](DeepSystem-Progress.pptx) · [视频与现场演示](DEMO.md)
+
+| 查阅方向 | 文档与证据 |
+| --- | --- |
+| 设计目标和实现 | [总体设计](DESIGN.md) · [代码走读](CODE.md) · [启动、端口和权限](../src/kernel/port.c) |
+| 进度与协作 | [团队分工及里程碑](PROGRESS.md) · [开发问题与解决方法](DEVLOG.md) |
+| 运行和复现 | [环境、构建与测试](RUN.md) · [36 组日志](../evidence/README.md) · [视频章节与测试对照](DEMO.md) |
+| 功能、性能和创新 | [实验报告与同类方案比较](RESULTS.md) · [审计输出](../evidence/audit.txt) |
+| 开发工具和归属 | [AI 使用过程](AI.md) · [源码树说明](../src/README.md) · [第三方来源与许可](compliance.md) |
+
+## 九张图的原稿与依据
+
+| 内容 | 矢量原稿 | 数据和设计依据 |
+| --- | --- | --- |
+| 重构前后边界 | [图解](boundary.svg) | 北航基线与本次服务职责 |
+| 双路径架构 | [图解](architecture.svg) | 服务角色及设备接口 |
+| 端口时序 | [图解](figures/port.svg) | rpc、sys_serve 与 finish |
+| 服务恢复 | [图解](recovery.svg) | DISCARD、restart 与 flush |
+| 检查点大小 | [图解](figures/state.svg) | 两端 volume 的 ELF 可写段与文件段大小 |
+| 文件字节变化 | [图解](figures/offset.svg) | deepcheck 在两次独立打开后的断言 |
+| 三轮恢复计数 | [图解](figures/rounds.svg) | 两端 recover.txt 的每轮统计行 |
+| 端到端耗时 | [图解](benchmark.svg) | timings-serial.csv 各组中位数 |
+| 五次实测分布 | [图解](figures/samples.svg) | 同一 CSV 的 60 个实测值。纵向错开仅为区分重叠点 |

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="730" viewBox="0 0 1500 730" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"><title>三轮注入后，每个架构各恢复 12 次</title><desc>两架构的重置次数与取消次数逐轮一致。drive 每轮多一次忙循环超时。</desc>
+<rect x="0" y="0" width="1500" height="730" rx="0" fill="#f5f9fb"/>
+<text x="53" y="65" fill="#102e48" font-size="40" font-weight="700" text-anchor="start">三轮注入后，每个架构各恢复 12 次</text>
+<text x="54" y="112" fill="#496379" font-size="25" font-weight="400" text-anchor="start">两架构的重置次数与取消次数逐轮一致。drive 每轮多一次忙循环超时。</text>
+<text x="1445" y="63" fill="#007969" font-size="23" font-weight="700" text-anchor="end">QEMU    /    3 CPU</text>
+<text x="60" y="181" fill="#102e48" font-size="30" font-weight="700" text-anchor="start">RISC-V</text>
+<path d="M110 555 L595 555" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="92" y="563" fill="#496379" font-size="21" font-weight="400" text-anchor="end">0</text>
+<path d="M110 503 L595 503" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="92" y="511" fill="#496379" font-size="21" font-weight="400" text-anchor="end">1</text>
+<path d="M110 451 L595 451" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="92" y="459" fill="#496379" font-size="21" font-weight="400" text-anchor="end">2</text>
+<path d="M110 399 L595 399" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="92" y="407" fill="#496379" font-size="21" font-weight="400" text-anchor="end">3</text>
+<path d="M110 347 L595 347" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="92" y="355" fill="#496379" font-size="21" font-weight="400" text-anchor="end">4</text>
+<path d="M110 295 L595 295" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="92" y="303" fill="#496379" font-size="21" font-weight="400" text-anchor="end">5</text>
+<path d="M110 243 L595 243" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="92" y="251" fill="#496379" font-size="21" font-weight="400" text-anchor="end">6</text>
+<text x="120" y="598" fill="#496379" font-size="22" font-weight="400" text-anchor="middle">注入前</text>
+<text x="275" y="598" fill="#496379" font-size="22" font-weight="400" text-anchor="middle">第 1 轮</text>
+<text x="430" y="598" fill="#496379" font-size="22" font-weight="400" text-anchor="middle">第 2 轮</text>
+<text x="585" y="598" fill="#496379" font-size="22" font-weight="400" text-anchor="middle">第 3 轮</text>
+<circle cx="120" cy="555" r="8" fill="#235c93"/>
+<path d="M120 555 L275 451" fill="none" stroke="#235c93" stroke-width="5" />
+<circle cx="275" cy="451" r="8" fill="#235c93"/>
+<text x="275" y="435" fill="#235c93" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<path d="M275 451 L430 347" fill="none" stroke="#235c93" stroke-width="5" />
+<circle cx="430" cy="347" r="8" fill="#235c93"/>
+<text x="430" y="331" fill="#235c93" font-size="24" font-weight="700" text-anchor="middle">4</text>
+<path d="M430 347 L585 243" fill="none" stroke="#235c93" stroke-width="5" />
+<circle cx="585" cy="243" r="8" fill="#235c93"/>
+<text x="585" y="227" fill="#235c93" font-size="24" font-weight="700" text-anchor="middle">6</text>
+<text x="607" y="250" fill="#235c93" font-size="22" font-weight="700" text-anchor="start">drive</text>
+<circle cx="120" cy="555" r="8" fill="#007969"/>
+<path d="M120 555 L275 503" fill="none" stroke="#007969" stroke-width="5" />
+<circle cx="275" cy="503" r="8" fill="#007969"/>
+<text x="275" y="537" fill="#007969" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<path d="M275 503 L430 451" fill="none" stroke="#007969" stroke-width="5" />
+<circle cx="430" cy="451" r="8" fill="#007969"/>
+<text x="430" y="485" fill="#007969" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<path d="M430 451 L585 399" fill="none" stroke="#007969" stroke-width="5" />
+<circle cx="585" cy="399" r="8" fill="#007969"/>
+<text x="585" y="433" fill="#007969" font-size="24" font-weight="700" text-anchor="middle">3</text>
+<text x="607" y="406" fill="#007969" font-size="22" font-weight="700" text-anchor="start">volume</text>
+<text x="607" y="435" fill="#007969" font-size="22" font-weight="700" text-anchor="start">和 line</text>
+<text x="790" y="181" fill="#102e48" font-size="30" font-weight="700" text-anchor="start">LoongArch</text>
+<path d="M840 555 L1325 555" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="822" y="563" fill="#496379" font-size="21" font-weight="400" text-anchor="end">0</text>
+<path d="M840 503 L1325 503" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="822" y="511" fill="#496379" font-size="21" font-weight="400" text-anchor="end">1</text>
+<path d="M840 451 L1325 451" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="822" y="459" fill="#496379" font-size="21" font-weight="400" text-anchor="end">2</text>
+<path d="M840 399 L1325 399" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="822" y="407" fill="#496379" font-size="21" font-weight="400" text-anchor="end">3</text>
+<path d="M840 347 L1325 347" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="822" y="355" fill="#496379" font-size="21" font-weight="400" text-anchor="end">4</text>
+<path d="M840 295 L1325 295" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="822" y="303" fill="#496379" font-size="21" font-weight="400" text-anchor="end">5</text>
+<path d="M840 243 L1325 243" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="822" y="251" fill="#496379" font-size="21" font-weight="400" text-anchor="end">6</text>
+<text x="850" y="598" fill="#496379" font-size="22" font-weight="400" text-anchor="middle">注入前</text>
+<text x="1005" y="598" fill="#496379" font-size="22" font-weight="400" text-anchor="middle">第 1 轮</text>
+<text x="1160" y="598" fill="#496379" font-size="22" font-weight="400" text-anchor="middle">第 2 轮</text>
+<text x="1315" y="598" fill="#496379" font-size="22" font-weight="400" text-anchor="middle">第 3 轮</text>
+<circle cx="850" cy="555" r="8" fill="#235c93"/>
+<path d="M850 555 L1005 451" fill="none" stroke="#235c93" stroke-width="5" />
+<circle cx="1005" cy="451" r="8" fill="#235c93"/>
+<text x="1005" y="435" fill="#235c93" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<path d="M1005 451 L1160 347" fill="none" stroke="#235c93" stroke-width="5" />
+<circle cx="1160" cy="347" r="8" fill="#235c93"/>
+<text x="1160" y="331" fill="#235c93" font-size="24" font-weight="700" text-anchor="middle">4</text>
+<path d="M1160 347 L1315 243" fill="none" stroke="#235c93" stroke-width="5" />
+<circle cx="1315" cy="243" r="8" fill="#235c93"/>
+<text x="1315" y="227" fill="#235c93" font-size="24" font-weight="700" text-anchor="middle">6</text>
+<text x="1337" y="250" fill="#235c93" font-size="22" font-weight="700" text-anchor="start">drive</text>
+<circle cx="850" cy="555" r="8" fill="#007969"/>
+<path d="M850 555 L1005 503" fill="none" stroke="#007969" stroke-width="5" />
+<circle cx="1005" cy="503" r="8" fill="#007969"/>
+<text x="1005" y="537" fill="#007969" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<path d="M1005 503 L1160 451" fill="none" stroke="#007969" stroke-width="5" />
+<circle cx="1160" cy="451" r="8" fill="#007969"/>
+<text x="1160" y="485" fill="#007969" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<path d="M1160 451 L1315 399" fill="none" stroke="#007969" stroke-width="5" />
+<circle cx="1315" cy="399" r="8" fill="#007969"/>
+<text x="1315" y="433" fill="#007969" font-size="24" font-weight="700" text-anchor="middle">3</text>
+<text x="1337" y="406" fill="#007969" font-size="22" font-weight="700" text-anchor="start">volume</text>
+<text x="1337" y="435" fill="#007969" font-size="22" font-weight="700" text-anchor="start">和 line</text>
+<path d="M750 147 L750 626" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="55" y="682" fill="#496379" font-size="24" font-weight="400" text-anchor="start">纵轴为单个服务的累计重置次数。两端各保留 3 条 DEEPCHECK PASS，并读回 EXT2_LIVE 与 FAT_LIVE。</text>
+</svg>

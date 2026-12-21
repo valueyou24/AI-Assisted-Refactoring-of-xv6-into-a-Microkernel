@@ -1,0 +1,49 @@
+
+xv6 kernel is booting
+
+[port] volume pid=2 state=11128 bytes
+[port] drive pid=3 state=8 bytes
+[port] line pid=4 state=144 bytes
+hart 2 starting
+hart 1 starting
+init: starting sh
+$ deepcheck
+volume pid=2 calls=33 resets=0 cancelled=0 blocks=9
+drive pid=3 calls=55 resets=0 cancelled=0 blocks=0
+line pid=4 calls=24 resets=0 cancelled=0 blocks=0
+$ mkdir /mnt
+$ mkdir /fat
+$ mount ext2 /mnt
+mount: ext2 on /mnt dev 2
+$ mount fat32 /fat
+mount: fat32 on /fat dev 3
+$ echo before > /mnt/check
+$ echo stable > /fat/check
+$ deepcheck run
+volume pid=2 calls=101 resets=0 cancelled=0 blocks=53
+drive pid=3 calls=146 resets=0 cancelled=0 blocks=0
+line pid=4 calls=274 resets=0 cancelled=0 blocks=0
+usertrap(): unexpected scause 0x2 pid=2
+            sepc=0x762a stval=0x0
+[port] restored volume pid=2
+role 1 recovered, same fd writable
+usertrap(): unexpected scause 0x2 pid=3
+            sepc=0x8c stval=0x0
+[port] restored drive pid=3
+role 2 recovered, same fd writable
+usertrap(): unexpected scause 0x2 pid=4
+            sepc=0x1ca stval=0x0
+[port] restored line pid=4
+role 3 recovered, same fd writable
+[port] restored drive pid=3
+volume pid=2 calls=117 resets=1 cancelled=1 blocks=97
+drive pid=3 calls=211 resets=2 cancelled=2 blocks=0
+line pid=4 calls=282 resets=1 cancelled=1 blocks=0
+DEEPCHECK PASS rollback + offset + 3 faults + timeout
+$ cat /mnt/check
+before
+$ cat /fat/check
+stable
+$ echo SHELL_ALIVE
+SHELL_ALIVE
+$ 

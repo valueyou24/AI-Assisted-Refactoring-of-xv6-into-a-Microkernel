@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="718" viewBox="0 0 1500 718" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"><title>读者为什么正好读到 BCCC？</title><desc>写者和读者分别打开同一文件。颜色表示读者在恢复后应当看到的字节。</desc>
+<rect x="0" y="0" width="1500" height="718" rx="0" fill="#f5f9fb"/>
+<text x="53" y="65" fill="#102e48" font-size="40" font-weight="700" text-anchor="start">读者为什么正好读到 BCCC？</text>
+<text x="54" y="112" fill="#496379" font-size="25" font-weight="400" text-anchor="start">写者和读者分别打开同一文件。颜色表示读者在恢复后应当看到的字节。</text>
+<text x="1445" y="63" fill="#007969" font-size="23" font-weight="700" text-anchor="end">FD    /    DEEPCHECK</text>
+<text x="55" y="177" fill="#496379" font-size="25" font-weight="700" text-anchor="start">执行阶段</text>
+<text x="510" y="177" fill="#496379" font-size="25" font-weight="700" text-anchor="start">文件内容</text>
+<text x="1050" y="177" fill="#496379" font-size="25" font-weight="700" text-anchor="start">读偏移</text>
+<text x="1255" y="177" fill="#496379" font-size="25" font-weight="700" text-anchor="start">写偏移</text>
+<text x="55" y="244" fill="#102e48" font-size="26" font-weight="400" text-anchor="start">写入 AB，读走 A</text>
+<rect x="510" y="205" width="76" height="56" rx="6" fill="#e7eef4"/>
+<text x="548" y="244" fill="#496379" font-size="31" font-weight="700" text-anchor="middle">A</text>
+<rect x="598" y="205" width="76" height="56" rx="6" fill="#d8f1ec"/>
+<text x="636" y="244" fill="#007969" font-size="31" font-weight="700" text-anchor="middle">B</text>
+<rect x="686" y="205" width="76" height="56" rx="6" fill="#e7eef4"/>
+<rect x="774" y="205" width="76" height="56" rx="6" fill="#e7eef4"/>
+<rect x="862" y="205" width="76" height="56" rx="6" fill="#e7eef4"/>
+<text x="1090" y="244" fill="#102e48" font-size="29" font-weight="700" text-anchor="middle">1</text>
+<text x="1300" y="244" fill="#102e48" font-size="29" font-weight="700" text-anchor="middle">2</text>
+<text x="55" y="327" fill="#102e48" font-size="26" font-weight="400" text-anchor="start">volume 恢复后追加 C</text>
+<rect x="510" y="288" width="76" height="56" rx="6" fill="#e7eef4"/>
+<text x="548" y="327" fill="#496379" font-size="31" font-weight="700" text-anchor="middle">A</text>
+<rect x="598" y="288" width="76" height="56" rx="6" fill="#d8f1ec"/>
+<text x="636" y="327" fill="#007969" font-size="31" font-weight="700" text-anchor="middle">B</text>
+<rect x="686" y="288" width="76" height="56" rx="6" fill="#d8f1ec"/>
+<text x="724" y="327" fill="#007969" font-size="31" font-weight="700" text-anchor="middle">C</text>
+<rect x="774" y="288" width="76" height="56" rx="6" fill="#e7eef4"/>
+<rect x="862" y="288" width="76" height="56" rx="6" fill="#e7eef4"/>
+<text x="1090" y="327" fill="#102e48" font-size="29" font-weight="700" text-anchor="middle">1</text>
+<text x="1300" y="327" fill="#102e48" font-size="29" font-weight="700" text-anchor="middle">3</text>
+<text x="55" y="410" fill="#102e48" font-size="26" font-weight="400" text-anchor="start">drive 恢复后追加 C</text>
+<rect x="510" y="371" width="76" height="56" rx="6" fill="#e7eef4"/>
+<text x="548" y="410" fill="#496379" font-size="31" font-weight="700" text-anchor="middle">A</text>
+<rect x="598" y="371" width="76" height="56" rx="6" fill="#d8f1ec"/>
+<text x="636" y="410" fill="#007969" font-size="31" font-weight="700" text-anchor="middle">B</text>
+<rect x="686" y="371" width="76" height="56" rx="6" fill="#d8f1ec"/>
+<text x="724" y="410" fill="#007969" font-size="31" font-weight="700" text-anchor="middle">C</text>
+<rect x="774" y="371" width="76" height="56" rx="6" fill="#d8f1ec"/>
+<text x="812" y="410" fill="#007969" font-size="31" font-weight="700" text-anchor="middle">C</text>
+<rect x="862" y="371" width="76" height="56" rx="6" fill="#e7eef4"/>
+<text x="1090" y="410" fill="#102e48" font-size="29" font-weight="700" text-anchor="middle">1</text>
+<text x="1300" y="410" fill="#102e48" font-size="29" font-weight="700" text-anchor="middle">4</text>
+<text x="55" y="493" fill="#102e48" font-size="26" font-weight="400" text-anchor="start">line 恢复后追加 C</text>
+<rect x="510" y="454" width="76" height="56" rx="6" fill="#e7eef4"/>
+<text x="548" y="493" fill="#496379" font-size="31" font-weight="700" text-anchor="middle">A</text>
+<rect x="598" y="454" width="76" height="56" rx="6" fill="#d8f1ec"/>
+<text x="636" y="493" fill="#007969" font-size="31" font-weight="700" text-anchor="middle">B</text>
+<rect x="686" y="454" width="76" height="56" rx="6" fill="#d8f1ec"/>
+<text x="724" y="493" fill="#007969" font-size="31" font-weight="700" text-anchor="middle">C</text>
+<rect x="774" y="454" width="76" height="56" rx="6" fill="#d8f1ec"/>
+<text x="812" y="493" fill="#007969" font-size="31" font-weight="700" text-anchor="middle">C</text>
+<rect x="862" y="454" width="76" height="56" rx="6" fill="#d8f1ec"/>
+<text x="900" y="493" fill="#007969" font-size="31" font-weight="700" text-anchor="middle">C</text>
+<text x="1090" y="493" fill="#102e48" font-size="29" font-weight="700" text-anchor="middle">1</text>
+<text x="1300" y="493" fill="#102e48" font-size="29" font-weight="700" text-anchor="middle">5</text>
+<text x="55" y="576" fill="#102e48" font-size="26" font-weight="700" text-anchor="start">原读描述符再读 4 字节</text>
+<rect x="510" y="537" width="76" height="56" rx="6" fill="#e7eef4"/>
+<text x="548" y="576" fill="#496379" font-size="31" font-weight="700" text-anchor="middle">A</text>
+<rect x="598" y="537" width="76" height="56" rx="6" fill="#007969"/>
+<text x="636" y="576" fill="#ffffff" font-size="31" font-weight="700" text-anchor="middle">B</text>
+<rect x="686" y="537" width="76" height="56" rx="6" fill="#007969"/>
+<text x="724" y="576" fill="#ffffff" font-size="31" font-weight="700" text-anchor="middle">C</text>
+<rect x="774" y="537" width="76" height="56" rx="6" fill="#007969"/>
+<text x="812" y="576" fill="#ffffff" font-size="31" font-weight="700" text-anchor="middle">C</text>
+<rect x="862" y="537" width="76" height="56" rx="6" fill="#007969"/>
+<text x="900" y="576" fill="#ffffff" font-size="31" font-weight="700" text-anchor="middle">C</text>
+<text x="1090" y="576" fill="#007969" font-size="29" font-weight="700" text-anchor="middle">5</text>
+<text x="1300" y="576" fill="#102e48" font-size="29" font-weight="700" text-anchor="middle">5</text>
+<path d="M55 624 L1445 624" fill="none" stroke="#dbe6ee" stroke-width="2" />
+<text x="55" y="677" fill="#496379" font-size="25" font-weight="400" text-anchor="start">另一个断言检查 .rollback 路径不存在。两项检查分别验证已有文件的偏移与未提交创建的可见性。</text>
+</svg>

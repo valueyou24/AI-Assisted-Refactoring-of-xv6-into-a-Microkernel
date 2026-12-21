@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="736" viewBox="0 0 1500 736" font-family="Arial, Helvetica, sans-serif"><title>Which parts of a read moved out of the kernel?</title><desc>A cache miss during cat /mnt/hello.c. The dashed line separates user space from the kernel.</desc>
+<rect x="0" y="0" width="1500" height="736" rx="0" fill="#f7fafc"/>
+<text x="52" y="65" font-size="40" fill="#132d46" text-anchor="start" font-weight="700">Which parts of a read moved out of the kernel?</text>
+<text x="53" y="111" font-size="25" fill="#48627a" text-anchor="start" font-weight="400">A cache miss during cat /mnt/hello.c. The dashed line separates user space from the kernel.</text>
+<text x="1446" y="62" font-size="23" fill="#00796b" text-anchor="end" font-weight="700">DeepSystem   /   PROJ7</text>
+<rect x="52" y="150" width="676" height="495" rx="14" fill="#ffffff"/>
+<rect x="52" y="150" width="676" height="60" rx="10" fill="#315f98"/>
+<rect x="52" y="190" width="676" height="20" rx="0" fill="#315f98"/>
+<text x="78" y="191" font-size="30" fill="white" text-anchor="start" font-weight="700">Beihang HandsoMeOS</text>
+<text x="700" y="191" font-size="24" fill="white" text-anchor="end" font-weight="400">In-kernel calls</text>
+<rect x="75" y="235" width="630" height="58" rx="8" fill="#e8eff8"/>
+<text x="390" y="273" font-size="26" fill="#132d46" text-anchor="middle" font-weight="700">Application   ·   open / read / close</text>
+<text x="390" y="360" font-size="25" fill="#48627a" text-anchor="middle" font-weight="400">Only the application runs in user space</text>
+<path d="M72 434 h635" stroke="#7090a9" stroke-dasharray="9 7" stroke-width="2"/>
+<rect x="307" y="413" width="166" height="42" rx="0" fill="white"/>
+<text x="390" y="442" font-size="22" fill="#48627a" text-anchor="middle" font-weight="700">User / kernel</text>
+<rect x="75" y="465" width="630" height="155" rx="8" fill="#e8eff8"/>
+<text x="390" y="508" font-size="26" fill="#315f98" text-anchor="middle" font-weight="700">Kernel   ·   From path to disk</text>
+<text x="390" y="551" font-size="24" fill="#132d46" text-anchor="middle" font-weight="400">VFS, ext2, block cache and request setup</text>
+<text x="390" y="594" font-size="24" fill="#132d46" text-anchor="middle" font-weight="400">File descriptors, I/O, DMA and interrupts</text>
+<rect x="772" y="150" width="676" height="495" rx="14" fill="#ffffff"/>
+<rect x="772" y="150" width="676" height="60" rx="10" fill="#00796b"/>
+<rect x="772" y="190" width="676" height="20" rx="0" fill="#00796b"/>
+<text x="798" y="191" font-size="30" fill="white" text-anchor="start" font-weight="700">Proj7-Deep</text>
+<text x="1420" y="191" font-size="24" fill="white" text-anchor="end" font-weight="400">IPC</text>
+<rect x="795" y="235" width="630" height="58" rx="8" fill="#e8eff8"/>
+<text x="1110" y="273" font-size="26" fill="#132d46" text-anchor="middle" font-weight="700">Application   ·   open / read / close</text>
+<rect x="795" y="310" width="310" height="93" rx="8" fill="#ddf3ef"/>
+<text x="950" y="347" font-size="27" fill="#00796b" text-anchor="middle" font-weight="700">volume</text>
+<text x="950" y="383" font-size="23" fill="#132d46" text-anchor="middle" font-weight="400">Path lookup and reads</text>
+<rect x="1115" y="310" width="310" height="93" rx="8" fill="#ddf3ef"/>
+<text x="1270" y="347" font-size="27" fill="#00796b" text-anchor="middle" font-weight="700">drive</text>
+<text x="1270" y="383" font-size="23" fill="#132d46" text-anchor="middle" font-weight="400">Sectors and descriptors</text>
+<path d="M792 434 h635" stroke="#7090a9" stroke-dasharray="9 7" stroke-width="2"/>
+<rect x="1027" y="413" width="166" height="42" rx="0" fill="white"/>
+<text x="1110" y="442" font-size="22" fill="#48627a" text-anchor="middle" font-weight="700">User / kernel</text>
+<rect x="795" y="465" width="630" height="155" rx="8" fill="#e8eff8"/>
+<text x="1110" y="508" font-size="26" fill="#315f98" text-anchor="middle" font-weight="700">Kernel   ·   IPC and device access</text>
+<text x="1110" y="551" font-size="24" fill="#132d46" text-anchor="middle" font-weight="400">Port queues, file offsets and checkpoints</text>
+<text x="1110" y="594" font-size="24" fill="#132d46" text-anchor="middle" font-weight="400">Validation, I/O, DMA and interrupts</text>
+<text x="54" y="699" font-size="25" fill="#48627a" text-anchor="start" font-weight="400">This diagram traces a read. The third service, line, handles terminal editing and echo when cat prints the result.</text>
+</svg>

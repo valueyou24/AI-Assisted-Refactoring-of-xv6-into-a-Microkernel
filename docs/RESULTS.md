@@ -36,6 +36,10 @@ drive、line 分别保存 8、144 字节。上述比值衡量检查点实际复�
 3. 依次触发 drive 和 line 异常。每次恢复后都用原写描述符追加 C，分别检查本次服务重置与取消计数都增加 1。最后验证 `.rollback` 不存在，原读描述符读出的 4 字节必须是 **BCCC**。该断言在 [deepcheck.c](../src/user/deepcheck.c) 内执行，成功时串口只输出总判定。
 4. 让 drive 在用户态忙循环，等待定时器取消，再探测一次。每轮累计 3 次异常、1 次超时。每架构 3 轮共 12 次恢复，volume / drive / line 最终各为 3 / 6 / 3，取消计数一致。末尾分别读到 EXT2_LIVE 与 FAT_LIVE。两端日志见 [RISC-V](../evidence/riscv/recover.txt) 和 [LoongArch](../evidence/loongarch/recover.txt)。
 
+![三服务恢复曲线](figures/rounds.png)
+
+逐轮核对两端 `recover.txt` 中的 `resets` 和 `cancelled`。第 1、2、3 轮结束时，volume 与 line 的对应计数均为 1、2、3，drive 的两项计数均为 2、4、6。计数相同只能说明取消次数符合预期。文件内容和未提交创建由独立断言检验，见 [代码走读](CODE.md)。
+
 **整机重启另测。** persist 保留同一磁盘，关闭虚拟机后重新挂载，复核两端标记与 ext2 的 1 MiB 文件。forphan 和 dorphan 在出现回收等待标记后强制终止 QEMU，重启后查找孤儿 inode。logstress 在连续写入中中断，要求重启出现 recovering tail 和 f5 目录项。日志窗口受调度影响，脚本允许最多五次独立尝试，本次两端均在第一次捕获。这个实验没有穷举断电点，也没有验证 ext2 或 FAT32 任意断电一致性。
 
 **并发检查。** smp 在 3 核上要求 bigfile 的 keep、full、verify 分别成功 4、2、4 次，拒绝短写。mount_storm 在两个后端上竞争查找与挂卸载。remount_io 检查正常卸载与重新挂载后的数据。public_vfs 中外层预建的 /mnt 可能使内层重复 mkdir 提示失败，判定以跨盘复制、程序执行及结束标志为准。普通回归中不会把意外服务重启算作通过。
@@ -45,6 +49,10 @@ drive、line 分别保存 8、144 字节。上述比值衡量检查点实际复�
 选择同一份 [vfsbench](../src/user/vfsbench.c)，运行 `vfsbench PATH 2 64`。每次以 512 字节为单位完成两次 64 KiB 写入与删除，另准备一份文件供两次读取使用，最后删除。宿主机用单调时钟从发出这一条命令计到再次收到提示符，包含 shell、exec、准备写、串口和进程切换，排除启动及挂载时间。此处读循环检查错误，数据内容完整性另由 bigfile 检验。
 
 [基线脚本](../tools/baseline.py) 从首次提交 `dfe18a2` 还原北航宏内核，应用相同的宿主机 mkfs、用户链接脚本和 LoongArch 入口兼容处理。每架构、每版本各跑五轮，奇数轮先基线，偶数轮先改造版。每次启动使用独立的全新磁盘副本，在同一来宾中依次测量根盘、ext2、FAT32。两版共用构建工具、单核 QEMU 参数和测试程序。
+
+![单核 QEMU 下六组基线与改造版的命令耗时](benchmark.png)
+
+图中蓝色为北航基线，绿色为改造版。复现图表可在根目录执行 `python tools/readme_figures.py` 生成 SVG。安装 `resvg-py` 并配置中文字体后，加 `--png` 可同时导出 README 所用的 PNG。
 
 **第二轮作为主要对照**，测试时没有其他 QEMU 回归任务并行运行。[原始 20 行记录](../evidence/timings-serial.csv)。单位为毫秒，变化按两版中位数之比减一计算，负值表示用时缩短。
 
@@ -80,6 +88,32 @@ python tools/check_evidence.py
 ```
 
 前三条生成 `build/timings.csv`。最后一条只复核仓库中两张已归档表及日志，便于区分新旧样本。
+
+### 五次测量是否由单个极值主导
+
+![六种组合每种各五次测量，区间为实测最小值到最大值](figures/samples.png)
+
+独立复测按架构、文件系统和 trial 配对。表中范围是五个实际观察值的最小值与最大值，单位为毫秒。末列统计改造版严格快于基线的配对次数。
+
+| 架构 | 文件系统 | 基线范围 | 改造版范围 | 耗时缩短 |
+| --- | --- | ---: | ---: | ---: |
+| RISC-V | xv6 | 1725.34–1812.44 | 1532.36–1639.31 | 5/5 |
+| RISC-V | ext2 | 1236.05–1355.68 | 934.29–998.72 | 5/5 |
+| RISC-V | FAT32 | 1713.50–1816.65 | 949.89–1041.89 | 5/5 |
+| LoongArch | xv6 | 1579.64–1613.98 | 1676.54–1727.82 | 0/5 |
+| LoongArch | ext2 | 1179.30–1244.42 | 926.53–944.58 | 5/5 |
+| LoongArch | FAT32 | 1700.21–1720.56 | 940.95–996.06 | 5/5 |
+
+LoongArch 根盘上，改造版最快一次仍比基线最慢一次多用 62.56 ms。第一轮有其他 QEMU 任务时，该组五对中四对变慢，独立复测中五对均变慢。两轮的中位数变化方向相同。其余五组独立复测全部缩短。每次启动连续测三种文件系统，三个结果共享来宾环境。30 对是描述性计数，不能视为 30 次独立重复，也未做显著性推断。
+
+### 稳定性记录的判读
+
+| 场景 | 双架构分别观察到的结果 | 解释范围 |
+| --- | --- | --- |
+| [挂卸载竞争](../evidence/riscv/mount_storm.txt) | [另一端](../evidence/loongarch/mount_storm.txt) 同样完成两个后端各 256 轮，并读回原标记 | 多进程竞争下完成指定轮次，未测长时间运行上限 |
+| [重挂载](../evidence/riscv/remount_io.txt) | [另一端](../evidence/loongarch/remount_io.txt) 同样出现 6 次 1 MiB verify 成功 | 同一来宾内三轮重挂载，各有两次内容复验 |
+| [日志恢复](../evidence/riscv/logstress.txt) | [另一端](../evidence/loongarch/logstress.txt) 同样出现 5 条 recovering tail，随后可列出 f5 | 5 条为一次重启中的回放条目，不能计作 5 次掉电 |
+| [持久化](../evidence/riscv/persist.txt) | [另一端](../evidence/loongarch/persist.txt) 在同一磁盘重新启动后读回标记与大文件 | 这里检验正常重启后的磁盘数据，服务内存状态另测 |
 
 ## 5. 代码规模、同类设计与取舍
 

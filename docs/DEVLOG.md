@@ -1,5 +1,7 @@
 # 开发记录与问题定位
 
+[团队分工、进度与完成情况](PROGRESS.md) · [关键代码定位](CODE.md) · [AI 分轮记录](AI.md)
+
 [项目首页](../README.md) · [设计说明](DESIGN.md) · [验证报告](RESULTS.md)
 
 ## 起点和范围
@@ -36,3 +38,16 @@ LoongArch 早期入口还没有常规地址映射。当链接器采用 GOT 间�
 ## 五、固定交付版本
 
 隔离复制源码重新编译，核对两个内核、三个服务和各自磁盘的字节内容，保存最终运行的串口日志。性能实验在并行负载下完成第一轮后，又单独执行一轮。两轮在 LoongArch 根盘上都出现耗时增加，详见 [性能对照](RESULTS.md)。视频采用首轮数据。重新检查记录可运行 `python tools/check_evidence.py`。
+
+## 六、12 月 17 日的双架构复验
+
+本次只在公共头文件中补充来源注释，并增加独立的源码导航。两端在新目录中重新构建，分别启动三核来宾，运行一次与 `demo` 相同的命令序列。每端都通过 `DEEPCHECK PASS`，并用 `cat` 从 ext2、FAT32 读回 `before` 和 `stable`。随后 shell 成功执行 `echo SHELL_ALIVE`。可在 [RISC-V 串口](../evidence/recheck-1217/riscv.txt) 与 [LoongArch 串口](../evidence/recheck-1217/loongarch.txt) 中逐行核对。
+
+| 比较对象 | RISC-V | LoongArch |
+| --- | --- | --- |
+| 内核入口地址与可装载段 | 入口相同，3 个 PT_LOAD 的段头和内容一致 | 入口相同，4 个 PT_LOAD 的段头和内容一致 |
+| 整个内核 ELF | 差异节为 `.debug_info`、`.debug_str`、`.symtab` | 差异节为 `.debug_info`、`.debug_str` |
+| 三个服务和初始磁盘 | 4 个文件的 SHA-256 均一致 | 4 个文件的 SHA-256 均一致 |
+| 单轮重置与取消 | volume、drive、line 分别为 1、2、1 | volume、drive、line 分别为 1、2、1 |
+
+[逐段校验记录](../evidence/recheck-1217/segments.txt) 列出两次构建的内核摘要与装载地址。完整 ELF 包含不装入来宾内存的调试信息，因而单看文件摘要不能判断执行内容是否相同。本轮使用归档检查脚本复核了原 36 组日志和两轮基准数据，现场演示另计。未重跑完整回归和性能实验。

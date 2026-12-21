@@ -1,6 +1,8 @@
 * text=auto eol=lf
 *.png binary
-*.mp4 binary
+*.pdf binary
+*.pptx binary
+*.mp4 filter=lfs diff=lfs merge=lfs -text
 *.zip binary
 *.wav binary
 # Preserve exact serial bytes, including shell prompts and terminal whitespace.
