@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="678" viewBox="0 0 1440 678"><title>When can a write still be discarded?</title><rect width="1440" height="678" fill="#ffffff"/>
+<text x="48" y="62" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="38" text-anchor="start" fill="#102d49">When can a write still be discarded?</text>
+<text x="1392" y="59" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="400" font-size="22" text-anchor="end" fill="#45627b">One volume request with pending writes</text>
+<rect x="48" y="92" width="1344" height="2" fill="#d5e1e9"/>
+<text x="259" y="156" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#102d49">Stage changes</text>
+<rect x="259" y="199" width="449" height="4" fill="#a9bdce"/>
+<path d="M469 189 l18 12 -18 12Z" fill="#7993a9"/>
+<circle cx="259" cy="201" r="26" fill="#00796c"/>
+<text x="259" y="210" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="25" text-anchor="middle" fill="white">1</text>
+<text x="259" y="269" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#00796c">dispatch → end_op</text>
+<rect x="48" y="309" width="432" height="225" fill="#e9f7f4"/>
+<text x="66" y="354" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="23" text-anchor="start" fill="#00796c">Writes are still in user space</text>
+<text x="66" y="404" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="400" font-size="21" text-anchor="start" fill="#102d49">Restore the last checkpoint.</text>
+<text x="66" y="442" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="400" font-size="21" text-anchor="start" fill="#102d49">The failed create leaves no .rollback.</text>
+<text x="66" y="501" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="22" text-anchor="start" fill="#00796c">Injected fault</text>
+<text x="64" y="576" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="400" font-size="20" text-anchor="start" fill="#45627b">deepcheck.c  ·  40–53</text>
+<text x="708" y="156" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#102d49">Submit blocks</text>
+<rect x="708" y="199" width="449" height="4" fill="#a9bdce"/>
+<path d="M918 189 l18 12 -18 12Z" fill="#7993a9"/>
+<circle cx="708" cy="201" r="26" fill="#a34413"/>
+<text x="708" y="210" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="25" text-anchor="middle" fill="white">2</text>
+<text x="708" y="269" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#a34413">flush → drive</text>
+<rect x="497" y="309" width="432" height="225" fill="#fff3e7"/>
+<text x="515" y="354" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="23" text-anchor="start" fill="#a34413">Some writes may have arrived</text>
+<text x="515" y="404" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="400" font-size="21" text-anchor="start" fill="#102d49">Check all targets, then send in order.</text>
+<text x="515" y="442" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="400" font-size="21" text-anchor="start" fill="#102d49">A snapshot cannot undo earlier I/O.</text>
+<text x="515" y="501" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="22" text-anchor="start" fill="#a34413">Code path only</text>
+<text x="513" y="576" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="400" font-size="20" text-anchor="start" fill="#45627b">port.c  ·  184–200</text>
+<text x="1157" y="156" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#102d49">Save state and reply</text>
+<circle cx="1157" cy="201" r="26" fill="#215b96"/>
+<text x="1157" y="210" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="25" text-anchor="middle" fill="white">3</text>
+<text x="1157" y="269" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#215b96">snapshot → finish</text>
+<rect x="946" y="309" width="432" height="225" fill="#eef4fb"/>
+<text x="964" y="354" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="23" text-anchor="start" fill="#215b96">Save before notifying the caller</text>
+<text x="964" y="404" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="400" font-size="21" text-anchor="start" fill="#102d49">The kernel saves the service state.</text>
+<text x="964" y="442" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="400" font-size="21" text-anchor="start" fill="#102d49">Valid writes advance the offset.</text>
+<text x="964" y="501" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="700" font-size="22" text-anchor="start" fill="#215b96">Original descriptor checked</text>
+<text x="962" y="576" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="400" font-size="20" text-anchor="start" fill="#45627b">port.c  ·  263–269   /   file.c  ·  149</text>
+<rect x="48" y="605" width="1344" height="2" fill="#d5e1e9"/>
+<text x="48" y="649" font-family="Microsoft YaHei, Arial, sans-serif" font-weight="400" font-size="22" text-anchor="start" fill="#45627b">Power loss is a separate test. The xv6 log replay results do not extend to ext2, FAT32 or every possible cut point.</text></svg>

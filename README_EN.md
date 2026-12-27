@@ -33,6 +33,8 @@ For offline playback, open `demo/Proj7-Deep.mp4` in a player that supports HEVC.
 
 The video combines actual QEMU serial logs, source excerpts and architecture diagrams with Mandarin narration. The report, slides and supporting guides are in Chinese. To run the demonstration live, use the commands in section 5 or follow the [walkthrough](docs/DEMO.md).
 
+[Check the six requirements](docs/REVIEW.md) · [Inspect the fault checks](src/user/deepcheck.c#L40-L57) · [Browse the test logs](evidence/README.md)
+
 ## 1. How a file read crosses the privilege boundary
 
 ![A read in HandsoMeOS and Proj7-Deep. Path lookup, caching and block request construction move to user space. The kernel controls device access.](docs/readme/boundary-en.png)
@@ -80,6 +82,8 @@ The program checks `BCCC` byte by byte. It prints `DEEPCHECK PASS` only after al
 
 **Reading the counters.** One curve tracks `drive`. The other shows the identical counts for `volume` and `line`. Each of the 12 resets on each architecture matches one cancelled request. The [code walkthrough](docs/CODE.md) traces the bytes and offsets through each fault.
 
+[Where a write can still be discarded](docs/figures/commit-window-en.png). A 4 KiB write spans two requests. If the first 3 KiB succeeds and the second request fails, the file offset can advance even though the call returns −1. This follows from [the write loop](src/kernel/file.c#L137-L154). We did not inject this particular failure.
+
 ## 3. Regression coverage
 
 | Test group | RISC-V | LoongArch | Checks |
@@ -107,6 +111,12 @@ We used Windows, Zig 0.14.1 and QEMU 11.1.4. The guest ran the original test pro
 At 10:48 the video shows the [first round](evidence/timings.csv), when other QEMU tasks were active. Figure 4 uses the [isolated rerun](evidence/timings-serial.csv). The [results guide](docs/RESULTS.md) reports both rounds separately and explains how to rebuild the baseline and recalculate the medians.
 
 [Inspect all five measurements per build and configuration](docs/readme/samples-en.png). Pairing by architecture, file system and trial gives 30 pairs in the isolated rerun. Proj7-Deep completed 25 faster. All five slower pairs came from the LoongArch root file system. Five trials per configuration give limited evidence about other workloads.
+
+### How much code moved?
+
+![Physical lines in the kernel, services and other src files before and after refactoring](docs/figures/source-balance-en.png)
+
+Seven files moved from the kernel to the services directory, four unchanged. The kernel directory lost 4,191 lines while the full `src` tree grew by 587 (+3.1%). These counts include comments, blank lines and build files. [Counting method and reproducible comparison](docs/REVIEW.md)
 
 ### Comparison with related designs
 
