@@ -1,6 +1,8 @@
 # Proj7-Deep 技术资料
 
-[项目首页](../README.md) · [技术报告 PDF](DeepSystem-Report.pdf) · [作品进展汇报 PPTX](DeepSystem-Progress.pptx) · [视频与现场演示](DEMO.md)
+[项目首页](../README.md) · [技术报告 PDF](DeepSystem-Report.pdf) · [进展汇报 PPTX](DeepSystem-Progress.pptx) · [汇报 PDF](DeepSystem-Progress.pdf) · [视频与现场演示](DEMO.md)
+
+**现场查阅**　12 页汇报的第 4–6 页讲服务边界、代码规模与 IPC，第 7–8 页演示故障恢复，第 9–10 页对照回归与性能。PPTX 含逐页讲者备注，PDF 适合直接投屏。17 页技术报告的第 15–16 页给出写入失败示例和代码规模的复算口径。
 
 | 查阅方向 | 文档与证据 |
 | --- | --- |

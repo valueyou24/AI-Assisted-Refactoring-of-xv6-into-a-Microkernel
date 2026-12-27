@@ -6,7 +6,7 @@
   <p>
     <a href="evidence/README.md"><img src="docs/readme/validation.png" width="466" alt="CPU: RISC-V / LoongArch · FS: xv6 / ext2 / FAT32 · QEMU: 36 / 36 passed"></a>
   </p>
-  <p><a href="docs/DeepSystem-Report.pdf">技术报告</a> &nbsp;·&nbsp; <a href="docs/DeepSystem-Progress.pptx">进展汇报</a> &nbsp;·&nbsp; <a href="demo/Proj7-Deep.mp4">本地视频</a> &nbsp;·&nbsp; <a href="https://pan.baidu.com/s/1fA0GS5V7tbJeK7zr94Rusg?pwd=8gkp">百度网盘</a> &nbsp;·&nbsp; <a href="docs/RUN.md">快速上手</a> &nbsp;·&nbsp; <a href="docs/README.md">文档索引</a></p>
+  <p><a href="docs/DeepSystem-Report.pdf">技术报告</a> &nbsp;·&nbsp; <a href="docs/DeepSystem-Progress.pptx">汇报 PPTX</a> &nbsp;·&nbsp; <a href="docs/DeepSystem-Progress.pdf">汇报 PDF</a> &nbsp;·&nbsp; <a href="demo/Proj7-Deep.mp4">本地视频</a> &nbsp;·&nbsp; <a href="https://pan.baidu.com/s/1fA0GS5V7tbJeK7zr94Rusg?pwd=8gkp">百度网盘</a> &nbsp;·&nbsp; <a href="docs/RUN.md">快速上手</a> &nbsp;·&nbsp; <a href="docs/README.md">文档索引</a></p>
   <p><strong>简体中文</strong> &nbsp; / &nbsp; <a href="README_EN.md">English</a></p>
 </div>
 

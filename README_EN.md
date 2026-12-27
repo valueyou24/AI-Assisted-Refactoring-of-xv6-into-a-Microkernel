@@ -6,7 +6,7 @@
   <p>
     <a href="evidence/README.md"><img src="docs/readme/validation.png" width="466" alt="CPU: RISC-V / LoongArch · FS: xv6 / ext2 / FAT32 · QEMU: 36 / 36 passed"></a>
   </p>
-  <p><a href="docs/DeepSystem-Report.pdf">Report</a> &nbsp;·&nbsp; <a href="docs/DeepSystem-Progress.pptx">Slides</a> &nbsp;·&nbsp; <a href="demo/Proj7-Deep.mp4">Video (MP4)</a> &nbsp;·&nbsp; <a href="https://pan.baidu.com/s/1fA0GS5V7tbJeK7zr94Rusg?pwd=8gkp">Baidu Netdisk</a> &nbsp;·&nbsp; <a href="docs/RUN.md">Quick start</a> &nbsp;·&nbsp; <a href="docs/README.md">Docs</a></p>
+  <p><a href="docs/DeepSystem-Report.pdf">Report</a> &nbsp;·&nbsp; <a href="docs/DeepSystem-Progress.pptx">Slides (PPTX)</a> &nbsp;·&nbsp; <a href="docs/DeepSystem-Progress.pdf">Slides (PDF)</a> &nbsp;·&nbsp; <a href="demo/Proj7-Deep.mp4">Video (MP4)</a> &nbsp;·&nbsp; <a href="https://pan.baidu.com/s/1fA0GS5V7tbJeK7zr94Rusg?pwd=8gkp">Baidu Netdisk</a> &nbsp;·&nbsp; <a href="docs/RUN.md">Quick start</a> &nbsp;·&nbsp; <a href="docs/README.md">Docs</a></p>
   <p><a href="README.md">简体中文</a> &nbsp; / &nbsp; <strong>English</strong></p>
 </div>
 
